@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mogassamaty · مجسماتي</title>
+<meta name="description" content="The figures I have, want and am waiting for.">
+<meta name="theme-color" content="#efefed">
+<link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="assets/fonts/ui/ui.css">
+<link rel="stylesheet" href="assets/fonts/markazi-text/markazi-text.css">
+<link rel="stylesheet" href="assets/fonts/noto-sans-arabic/noto-sans-arabic.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/lab.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top"><span class="brand-ar" lang="ar">مجسماتي</span><span class="brand-en">Mogassamaty</span></a>
+  <div class="find" id="find" role="search">
+    <input id="q" type="search" autocomplete="off" dir="auto" placeholder="Do I have it? / هل عندي؟" aria-label="Search your figures by character, series, maker or barcode" aria-controls="answer">
+    <div class="answer" id="answer" aria-live="polite" hidden></div>
+  </div>
+  <div class="top-acts">
+    <button class="btn" data-act="quick" aria-label="Add figures"><span aria-hidden="true">+</span><span class="wide-only">Add figures</span></button>
+    <button class="burger" id="more" aria-label="Menu" aria-haspopup="dialog" data-act="menu"><i></i><i></i><i></i></button>
+  </div>
+</header>
+
+<main id="home">
+  <section id="top" class="hero" aria-labelledby="h-hero">
+    <div class="w-canvas" aria-hidden="true"></div>
+    <div class="w-cards" role="group" aria-label="Most wanted figures. Use the arrow keys to browse and Enter to open."></div>
+    <div class="w-quote"><i class="dash"></i><p></p></div>
+    <div class="w-count"></div>
+    <aside class="w-title"><i class="dash"></i><h1 id="h-hero">Most<br>wanted</h1><p id="heroSub"></p></aside>
+    <div class="w-hint">
+      <button data-turn="-1" aria-label="Previous figure"><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 1 1.5 8 8 15"/></svg></button>
+      <p>Drag the reel<br><span lang="ar" class="ar">اسحب البكرة</span></p>
+      <button data-turn="1" aria-label="Next figure"><svg viewBox="0 0 10 16" aria-hidden="true"><path d="m2 1 6.5 7L2 15"/></svg></button>
+    </div>
+    <div class="w-empty" id="heroEmpty" hidden></div>
+  </section>
+
+  <section id="lists" class="lists" aria-labelledby="h-lists">
+    <h2 class="vh" id="h-lists">My lists</h2>
+    <div class="list-tabs" id="listTabs" role="group" aria-label="Choose a list"></div>
+    <p class="list-note" id="listNote"></p>
+    <div class="mi-slider" id="slider">
+      <div class="mi-stage"></div>
+      <button class="mi-arrow prev" aria-label="Previous row"><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 1 1.5 8 8 15"/></svg></button>
+      <button class="mi-arrow next" aria-label="Next row"><svg viewBox="0 0 10 16" aria-hidden="true"><path d="m2 1 6.5 7L2 15"/></svg></button>
+      <p class="mi-page" aria-live="polite"></p>
+      <nav aria-label="Where they’re from"></nav>
+    </div>
+  </section>
+
+  <section id="worlds" class="worlds" aria-labelledby="h-worlds">
+    <div class="worlds-head"><h2 id="h-worlds">Worlds I love</h2><p lang="ar" class="ar">عوالم أحبها</p></div>
+    <div id="worldCols"></div>
+  </section>
+
+  <footer class="foot"><p id="footCount"></p><p class="foot-small" id="backupNote"></p></footer>
+</main>
+
+<div id="lab" hidden>
+  <div class="lab-back" aria-hidden="true"><svg class="reticle" viewBox="0 0 600 600" fill="none" stroke="currentColor"><g class="r1"><circle cx="300" cy="300" r="292" stroke-dasharray="2 10" stroke-width="10"/><circle cx="300" cy="300" r="262"/><path d="M300 22v34M300 544v34M22 300h34M544 300h34" stroke-width="2"/></g><g class="r2"><circle cx="300" cy="300" r="214" stroke-dasharray="90 22"/><circle cx="300" cy="300" r="204" stroke-dasharray="1 7" stroke-width="5"/></g><path d="M300 150v300M150 300h300" stroke-dasharray="3 9"/></svg></div>
+  <div class="lab-stage" id="stage" aria-hidden="true"></div>
+  <div id="labPages"></div>
+</div>
+
+<dialog id="menu" class="drawer" aria-labelledby="menu-h">
+  <div class="drawer-in">
+    <header><div><p class="lbl">Mogassamaty</p><h2 id="menu-h">My collection</h2></div><button class="x" data-close aria-label="Close"></button></header>
+    <ul id="menuLists" class="menu-lists"></ul>
+    <div class="menu-tools">
+      <button data-act="shopping">Shopping list</button>
+      <button data-act="bulk">Add a list of figures</button>
+      <button data-act="pictures" id="pictures">Find missing pictures</button>
+      <button data-act="backup">Save a backup file</button>
+      <button data-act="restore">Restore from a backup</button>
+      <button data-act="samples" id="addSamples" hidden>Show sample figures</button>
+      <button data-act="clear-samples" id="clearSamples" hidden>Remove sample figures</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="edit" class="sheet" aria-labelledby="edit-h">
+  <form id="form" method="dialog" novalidate>
+    <header><h2 id="edit-h">Add a figure</h2><button type="button" class="x" data-close aria-label="Close"></button></header>
+    <div class="sheet-body">
+      <div class="with-pic">
+        <div class="pic" id="drop">
+          <div id="pic"></div>
+          <label class="btn small">Choose a picture<input type="file" id="photo" accept="image/*" class="vh"></label>
+          <p class="hint">Or drop one here, or copy a picture from a store page and paste it.</p>
+          <button type="button" class="link" id="noPic" hidden>Remove picture</button>
+        </div>
+        <div class="grid">
+          <label class="wide">Character or figure<input name="name" required dir="auto" autocomplete="off"></label>
+          <div class="wide dupe" id="dupe" aria-live="polite" hidden></div>
+          <label class="wide">From <span class="hint">the anime, movie or game</span><input name="from" dir="auto" list="froms" autocomplete="off"><datalist id="froms"></datalist></label>
+          <div class="wide finder"><button type="button" class="btn small" id="lookup">Find the character</button><span class="hint">Asks anilist.co and wikipedia.org</span></div>
+          <div class="wide" id="found" aria-live="polite"></div>
+          <fieldset class="seg wide"><legend>Kind</legend>
+            <label><input type="radio" name="kind" value="anime"><span>Anime</span></label>
+            <label><input type="radio" name="kind" value="movie"><span>Movie</span></label>
+            <label><input type="radio" name="kind" value="series"><span>Series</span></label>
+            <label><input type="radio" name="kind" value="game"><span>Game</span></label>
+            <label><input type="radio" name="kind" value="comic"><span>Comics</span></label>
+            <label><input type="radio" name="kind" value=""><span>Other</span></label>
+          </fieldset>
+        </div>
+      </div>
+
+      <fieldset class="seg"><legend>Do you have it?</legend>
+        <label><input type="radio" name="own" value="no"><span>Not yet</span></label>
+        <label><input type="radio" name="own" value="ordered"><span>It’s ordered</span></label>
+        <label><input type="radio" name="own" value="yes"><span>I have it</span></label>
+        <label><input type="radio" name="own" value="gone"><span>I had it, it’s gone</span></label>
+      </fieldset>
+      <div class="checks" data-when="no gone"><label><input type="checkbox" name="buy"> Want to buy</label></div>
+      <div class="checks" data-when="yes">
+        <label><input type="checkbox" name="original"> It’s a copy, I need the original</label>
+        <label><input type="checkbox" name="broken"> It’s broken or missing parts</label>
+        <label><input type="checkbox" name="letgo"> I want to let it go</label>
+      </div>
+      <div class="checks" id="topRow"><label><input type="checkbox" name="top"> <b>Most wanted</b> <span class="hint">rides the reel at the top</span></label></div>
+      <fieldset class="seg" id="levelRow"><legend>How much do you want it?</legend>
+        <label><input type="radio" name="level" value="now"><span>Now now</span></label>
+        <label><input type="radio" name="level" value="must"><span>Must have</span></label>
+        <label><input type="radio" name="level" value="soon"><span>Soon</span></label>
+        <label><input type="radio" name="level" value="maybe"><span>Maybe</span></label>
+        <label><input type="radio" name="level" value=""><span>Not set</span></label>
+      </fieldset>
+      <fieldset class="seg" data-when="yes"><legend>Where does it stand?</legend>
+        <label><input type="radio" name="state" value="display"><span>On display</span></label>
+        <label><input type="radio" name="state" value="boxed"><span>Back in its box</span></label>
+        <label><input type="radio" name="state" value="sealed"><span>Never opened</span></label>
+        <label><input type="radio" name="state" value=""><span>Not set</span></label>
+      </fieldset>
+
+      <div class="grid four">
+        <label>Maker<input name="maker" dir="auto" list="makers" placeholder="Good Smile, Bandai…" autocomplete="off"><datalist id="makers"></datalist></label>
+        <label>Line<input name="line" dir="auto" list="lines" placeholder="Nendoroid, figma…" autocomplete="off"><datalist id="lines"></datalist></label>
+        <label>Scale<input name="scale" placeholder="1/7" autocomplete="off"></label>
+        <label>Height (cm)<input name="size" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <div class="grid four" id="moneyRow">
+        <label>Price<input name="price" inputmode="decimal" autocomplete="off"></label>
+        <label>Currency<select name="currency"><option>EGP</option><option>USD</option><option>EUR</option><option>JPY</option><option>SAR</option><option>AED</option></select></label>
+        <label data-when="ordered">Paid so far<input name="paid" inputmode="decimal" autocomplete="off"></label>
+        <label>Shop<input name="shop" dir="auto" list="shops" autocomplete="off"><datalist id="shops"></datalist></label>
+        <label data-when="no ordered gone">Release month<input name="release" type="month"></label>
+      </div>
+      <fieldset class="links" id="linksRow"><legend>Store links</legend>
+        <div id="linkRows"></div>
+        <button type="button" class="btn small" id="linkAdd">Add another link</button>
+      </fieldset>
+
+      <details id="standIn"><summary>Stand-in figure</summary>
+        <p class="hint">Shown until you add a picture.</p>
+        <div class="stand-in"><label>Pose<select name="pose"></select></label><label>Main<input type="color" name="c0"></label><label>Clothes<input type="color" name="c1"></label><label>Accent<input type="color" name="c2"></label></div>
+      </details>
+      <details id="moreFields"><summary>More details</summary>
+        <div class="grid">
+          <label>Version<input name="version" dir="auto" placeholder="Gear 5, anniversary…"></label>
+          <label>Barcode<input name="barcode" inputmode="numeric" autocomplete="off"></label>
+          <label>Version you want<input name="wantEdition" dir="auto"></label>
+          <label data-when="yes">Where it’s kept<input name="place" dir="auto" list="places" autocomplete="off"><datalist id="places"></datalist></label>
+        </div>
+      </details>
+      <label>Notes<textarea name="notes" rows="3" dir="auto"></textarea></label>
+    </div>
+    <footer><button type="button" class="link danger" id="del">Delete</button><span class="grow"></span><button type="button" class="btn" data-close>Cancel</button><button class="btn solid" value="save" id="save">Save figure</button></footer>
+  </form>
+</dialog>
+
+<dialog id="quick" class="sheet" aria-labelledby="quick-h">
+  <form id="quickForm" novalidate>
+    <header><h2 id="quick-h">Add figures</h2><button type="button" class="x" data-close aria-label="Close"></button></header>
+    <div class="sheet-body">
+      <div class="quick-set">
+        <fieldset class="seg"><legend>These are</legend>
+          <label><input type="radio" name="as" value="buy" checked><span>Want to buy</span></label>
+          <label><input type="radio" name="as" value="top"><span>Most wanted</span></label>
+          <label><input type="radio" name="as" value="ordered"><span>Ordered</span></label>
+          <label><input type="radio" name="as" value="own"><span>On my shelf</span></label>
+        </fieldset>
+        <fieldset class="seg" id="qLevelRow"><legend>How much do you want them?</legend>
+          <label><input type="radio" name="level" value="now"><span>Now now</span></label>
+          <label><input type="radio" name="level" value="must"><span>Must have</span></label>
+          <label><input type="radio" name="level" value="soon"><span>Soon</span></label>
+          <label><input type="radio" name="level" value="maybe"><span>Maybe</span></label>
+          <label><input type="radio" name="level" value="" checked><span>Not set</span></label>
+        </fieldset>
+      </div>
+      <div>
+        <label for="qName">Character</label>
+        <div class="quick-line"><input id="qName" dir="auto" autocomplete="off" enterkeyhint="done" role="combobox" aria-expanded="false" aria-controls="qList" aria-describedby="qHelp" placeholder="Levi - Attack on Titan - figma"><button class="btn solid" id="qGo">Add</button></div>
+        <p class="hint" id="qHelp">Enter adds it and clears the box for the next one. Pick a suggestion to get its picture too.</p>
+        <p class="dupe" id="qMsg" role="status" hidden></p>
+        <ul class="quick-list" id="qList" role="listbox" aria-label="Suggestions"></ul>
+      </div>
+      <div id="qAdded" aria-live="polite"></div>
+    </div>
+    <footer><button type="button" class="link" id="qFull">Fill in all the details</button><span class="grow"></span><button type="button" class="btn" data-close>Done</button></footer>
+  </form>
+</dialog>
+
+<dialog id="bulk" class="sheet" aria-labelledby="bulk-h">
+  <form id="bulkForm" method="dialog">
+    <header><h2 id="bulk-h">Add a list of figures</h2><button type="button" class="x" data-close aria-label="Close"></button></header>
+    <div class="sheet-body">
+      <label>One figure per line: character - series - line<textarea name="list" rows="9" dir="auto" placeholder="Levi Ackerman - Attack on Titan - figma&#10;Darth Vader - Star Wars"></textarea></label>
+      <fieldset class="seg"><legend>Add them as</legend>
+        <label><input type="radio" name="as" value="buy" checked><span>Want to buy</span></label>
+        <label><input type="radio" name="as" value="top"><span>Most wanted</span></label>
+        <label><input type="radio" name="as" value="ordered"><span>Ordered</span></label>
+        <label><input type="radio" name="as" value="own"><span>On my shelf</span></label>
+      </fieldset>
+      <div id="bulkNote" aria-live="polite"></div>
+    </div>
+    <footer><span class="grow"></span><button type="button" class="btn" data-close>Cancel</button><button class="btn solid" id="bulkGo" disabled>Add figures</button></footer>
+  </form>
+</dialog>
+
+<dialog id="shopping" class="sheet" aria-labelledby="shopping-h">
+  <div class="sheet-in">
+    <header><h2 id="shopping-h">Shopping list</h2><button type="button" class="x" data-close aria-label="Close"></button></header>
+    <div class="sheet-body" id="shoppingList"></div>
+    <footer><b id="shoppingSum"></b><span class="grow"></span><button class="btn" id="print">Print</button><button class="btn solid" data-close>Done</button></footer>
+  </div>
+</dialog>
+
+<input type="file" id="restoreFile" accept=".json,application/json" class="vh" tabindex="-1" aria-hidden="true">
+<div class="grain" aria-hidden="true"></div>
+<div id="toast" popover="manual" role="status"></div>
+
+<script src="assets/vendor/three/three.min.js"></script>
+<script src="assets/vendor/gsap/gsap.min.js"></script>
+<script src="assets/vendor/gsap/CustomEase.min.js"></script>
+<script src="js/match.js"></script>
+<script src="js/store.js"></script>
+<script src="js/lookup.js"></script>
+<script src="js/sculpt.js"></script>
+<script src="js/picture.js"></script>
+<script src="js/wheel.js"></script>
+<script src="js/slider.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/samples.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

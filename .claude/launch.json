@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "figures", "runtimeExecutable": "node", "runtimeArgs": ["../templates/tools/serve.js", ".", "8796"], "port": 8796 }
+  ]
+}
