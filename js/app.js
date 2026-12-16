@@ -8,6 +8,8 @@
   const have = f => f.own === 'yes', needs = f => [f.original && 'the original', f.broken && 'a whole one'].filter(Boolean);
   const is = { wanted: f => f.top, buy: f => !have(f) && f.buy, ordered: f => f.own === 'ordered', shelf: have, fix: f => needs(f).length > 0, go: f => f.letgo };
   const LISTS = [['buy', 'Want to buy', 'أريد شراءها'], ['ordered', 'Ordered', 'في الطريق'], ['shelf', 'On my shelf', 'على الرف'], ['fix', 'To replace', 'تحتاج بديلًا'], ['go', 'Letting go', 'سأستغني عنها']];
+  // The section menu: its name, its Arabic name, and the part of the page it opens.
+  const TABS = [['wanted', 'Most wanted', 'الأهم', 'top'], ['buy', 'To buy', 'للشراء', 'lists'], ['ordered', 'Ordered', 'في الطريق', 'lists'], ['shelf', 'I have', 'عندي', 'lists'], ['fix', 'To replace', 'بديل', 'lists'], ['go', 'Let go', 'أستغني', 'lists'], ['worlds', 'Worlds', 'عوالم', 'worlds']];
   const KINDS = [['anime', 'Anime'], ['movie', 'Movies'], ['series', 'Series'], ['game', 'Games'], ['comic', 'Comics'], ['', 'Other']];
   const KIND = { anime: 'Anime', movie: 'Movie', series: 'Series', game: 'Game', comic: 'Comics', '': '' };
   // How much a figure is wanted, most urgent first. Not set comes before "maybe".
@@ -70,17 +72,17 @@
 
   let toastTimer;
   const topLayer = () => [...document.querySelectorAll('dialog[open]')].pop() || document.body;      // a modal blocks clicks outside itself
-  function toast(text, undo) {
+  function toast(text, undo, label = 'Undo') {
     const t = $('toast');
     if (t.matches(':popover-open')) t.hidePopover();
     topLayer().append(t); t.textContent = text;
-    if (undo) { const u = document.createElement('button'); u.textContent = 'Undo'; u.onclick = () => { t.hidePopover(); undo(); }; t.append(u); }
+    if (undo) { const u = document.createElement('button'); u.textContent = label; u.onclick = () => { t.hidePopover(); undo(); }; t.append(u); }
     t.showPopover();
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.matches(':popover-open') && t.hidePopover(), 7000);
   }
   document.querySelectorAll('dialog').forEach(d => {
     d.addEventListener('close', () => { const t = $('toast'); if (!d.contains(t)) return; const open = t.matches(':popover-open'); topLayer().append(t); if (open) t.showPopover(); });
-    d.addEventListener('click', e => { if (e.target.closest('[data-close]') || (e.target === d && d.id === 'menu')) d.close(); });
+    d.addEventListener('click', e => { if (e.target.closest('[data-close]') || (e.target === d && (d.id === 'appBox' || d.id === 'shopping'))) d.close(); });
   });
 
   // ---------- Home ----------
@@ -92,7 +94,7 @@
     let list = figures.filter(is.wanted).sort((a, b) => a.added < b.added ? 1 : -1);
     const wanted = list.length;
     if (!wanted) list = [...figures].sort((a, b) => have(a) - have(b) || newest(a, b)).slice(0, 12);      // nothing starred yet: show what there is
-    $('h-hero').innerHTML = wanted || !figures.length ? 'Most<br>wanted' : 'My<br>figures';
+    $('h-hero').innerHTML = wanted || !figures.length ? 'Most <br>wanted' : 'My <br>figures'; $('heroAr').textContent = wanted || !figures.length ? 'الأهم' : 'مجسماتي';
     $('heroSub').textContent = wanted ? `“${total(list) ? `${total(list)} between us.` : 'One day, all of them.'}”` : figures.length ? '“Mark a figure as most wanted and it rides here.”' : '';
     $('top').classList.toggle('is-empty', !list.length); $('heroEmpty').hidden = !!list.length;
     if (!list.length) $('heroEmpty').innerHTML = '<p>The reel is empty. Which figure do you want most?</p><div class="acts"><button class="btn solid" data-act="quick" data-as="top">Add a figure</button><button class="btn" data-act="bulk">Paste a list</button></div>';
@@ -115,17 +117,12 @@
   const ORDER = { buy: wanting, ordered: (a, b) => (a.release || '9').localeCompare(b.release || '9') || newest(a, b), shelf: newest, fix: wanting, go: newest };
   const inList = k => figures.filter(is[k]).sort(ORDER[k]);
   function drawLists(way) {
-    $('listTabs').innerHTML = LISTS.map(([k, l]) => `<button data-list="${k}" aria-pressed="${k === listNow}">${l}<sup>${figures.filter(is[k]).length}</sup></button>`).join('');
+    const [, name, arabic] = LISTS.find(l => l[0] === listNow); $('h-lists').textContent = name; $('listAr').textContent = arabic;
     const list = inList(listNow), sum = listNow === 'ordered' ? total(list, rest) && `${total(list, rest)} still to pay` : listNow === 'buy' || listNow === 'fix' ? total(list) && `${total(list)} for the lot` : '';
-    $('listNote').innerHTML = `<span lang="ar" class="ar">${LISTS.find(l => l[0] === listNow)[2]}</span>${sum ? ` · ${sum}` : ''}`;
+    $('listNote').textContent = [list.length && count(list.length), sum].filter(Boolean).join(' · ');
     const groups = KINDS.map(([key, name]) => ({ key: key || 'other', name, items: list.filter(f => f.kind === key) })).filter(g => g.items.length);
     slider.set([{ key: 'all', name: 'All', items: list }, ...(groups.length > 1 ? groups : [])].map(g => ({ ...g, label: `${g.name}<sup>${g.items.length}</sup>` })), way);
   }
-  $('listTabs').onclick = e => {
-    const k = e.target.closest('[data-list]')?.dataset.list; if (!k || k === listNow) return;
-    const i = x => LISTS.findIndex(l => l[0] === x), way = i(k) > i(listNow) ? 1 : -1;
-    listNow = k; drawLists(way); $('listTabs').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
-  };
 
   // Worlds: one column for each anime, movie or game, with its best figure.
   const keyOf = f => Match.norm(f.from);
@@ -148,25 +145,48 @@
   const narrow = e => { const c = e.target.closest?.('.cols'); if (c && !c.contains(e.relatedTarget)) c.style.gridTemplateColumns = ''; };
   $('worldCols').addEventListener('pointerover', widen); $('worldCols').addEventListener('focusin', widen); $('worldCols').addEventListener('pointerout', narrow); $('worldCols').addEventListener('focusout', narrow);
 
-  function drawMenu() {
-    $('menuLists').innerHTML = [['wanted', 'Most wanted', 'الأهم'], ...LISTS].map(([k, l, ar]) => { const list = k === 'wanted' ? figures.filter(is.wanted).sort(newest) : inList(k); return `<li><a href="#${k === 'wanted' ? 'top' : 'lists'}" data-go="${k}"><span class="n">${String(list.length).padStart(2, '0')}</span><span class="mini">${list[0] ? Pic.html(list[0]) : ''}</span><span><b>${l}</b><em lang="ar" class="ar">${ar}</em></span></a></li>`; }).join('')
-      + `<li><a href="#worlds" data-go="worlds"><span class="n">${String(worlds().length).padStart(2, '0')}</span><span class="mini">${worlds()[0] ? Pic.html(worlds()[0].list[0]) : ''}</span><span><b>Worlds I love</b><em lang="ar" class="ar">عوالم أحبها</em></span></a></li>`;
-    Sculpt.fill($('menuLists')); $('clearSamples').hidden = !figures.some(f => f.sample); $('addSamples').hidden = figures.length > 0;
+  // ---------- The section menu ----------
+  const tabs = $('tabs'), home = $('home'), headTall = () => document.querySelector('.top').offsetHeight;
+  tabs.innerHTML = '<span class="tab-ind"></span>' + TABS.map(([k, l, ar, at]) => `<a class="lbl" href="#${at}" data-k="${k}"><span>${l}<span class="wide-only"> / <span lang="ar" class="ar">${ar}</span></span></span><i></i></a>`).join('');
+  $('footLists').innerHTML = TABS.map(([k, l, ar, at]) => `<a class="lbl" href="#${at}" data-k="${k}">${l}</a>`).join('');
+  function spy() {
+    const under = id => $(id).getBoundingClientRect().top < innerHeight * .45, k = pages.now().kind !== 'home' ? '' : under('worlds') ? 'worlds' : under('lists') ? listNow : 'wanted';
+    const was = tabs.querySelector('[aria-current]'), a = k && tabs.querySelector(`[data-k=${k}]`); if (a === was) return;
+    was?.removeAttribute('aria-current'); if (!a) return;
+    a.setAttribute('aria-current', 'true'); mark(); if (tabs.scrollWidth > tabs.clientWidth) tabs.scrollTo({ left: a.offsetLeft - tabs.clientWidth / 2 + a.offsetWidth / 2 });
   }
-  $('menuLists').onclick = e => {
-    const a = e.target.closest('[data-go]'); if (!a) return;
-    const k = a.dataset.go; $('menu').close();
-    if (LISTS.some(l => l[0] === k) && k !== listNow) { listNow = k; drawLists(); }
-  };
+  function mark() { const a = tabs.querySelector('[aria-current]'), i = tabs.firstElementChild; if (a) { i.style.width = a.offsetWidth + 'px'; i.style.transform = `translateX(${a.offsetLeft}px)`; } }
+  new ResizeObserver(mark).observe(tabs); document.fonts.ready.then(mark);
+  addEventListener('scroll', spy, { passive: true }); addEventListener('resize', spy);
+  document.addEventListener('click', e => {
+    const a = e.target.closest('#tabs a, #footLists a, a[href="#top"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const k = a.dataset.k || 'wanted', i = x => TABS.findIndex(t => t[0] === x), el = $(TABS[i(k)][3]), far = i(k) - i(tabs.querySelector('[aria-current]')?.dataset.k), list = LISTS.some(l => l[0] === k);
+    const turned = list && k !== listNow; if (turned) { const way = i(k) > i(listNow) ? 1 : -1; listNow = k; drawLists(way); Sculpt.fill($('lists')); }
+    $('answer').hidden = true;
+    if (pages.now().kind !== 'home') return;                  // from a figure's page, the address takes us home
+    e.preventDefault(); history.replaceState(null, '', el.id === 'top' ? location.pathname + location.search : '#' + el.id);
+    scrollTo({ top: el.getBoundingClientRect().top + scrollY - headTall(), behavior: 'instant' });
+    if (far && !turned && !matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate([{ opacity: .4, transform: `translateX(${Math.sign(far) * 18}px)` }, {}], { duration: 210, easing: 'cubic-bezier(.22,1,.36,1)' });
+    spy();
+  });
+  function drawMenu() {
+    const n = { worlds: worlds().length };
+    TABS.forEach(([k, l]) => { const a = tabs.querySelector(`[data-k=${k}]`), c = n[k] ?? figures.filter(is[k]).length; a.lastElementChild.textContent = c; a.setAttribute('aria-label', `${l}, ${c}`); });
+    $('clearSamples').hidden = !figures.some(f => f.sample); $('addSamples').hidden = figures.length > 0; mark();
+  }
+  function drawFoot() {
+    const mine = figures.filter(have).sort(newest), n = (x, word) => `<span><b>${x}</b> ${word}</span>`, key = mine.map(f => f.id + f.updated).join();
+    if (drawFoot.key !== key) { drawFoot.key = key; $('footFigures').innerHTML = mine.slice(0, 26).map(f => `<i>${Pic.html(f)}</i>`).join(''); }
+    $('footFigures').hidden = !mine.length;
+    $('footCount').innerHTML = figures.length ? n(mine.length, 'on the shelf') + n(figures.filter(is.ordered).length, 'on the way') + n(figures.filter(is.buy).length, 'to buy') : '';
+  }
 
   function render() {
     const f = document.activeElement?.closest?.('#home [data-act][data-id], #home [data-level]'), sel = f && (f.dataset.act ? `[data-act="${f.dataset.act}"]` : '[data-level]') + `[data-id="${f.dataset.id}"]`;
-    drawHero(); drawLists(); drawWorlds(); Sculpt.fill($('home'));
+    drawHero(); drawLists(); drawWorlds(); drawMenu(); drawFoot(); Sculpt.fill(home);
     if (sel) $('home').querySelector(sel)?.focus({ preventScroll: true });
-    const mine = figures.filter(have).length; $('footCount').textContent = figures.length ? `${count(mine)} on the shelf, ${figures.filter(is.ordered).length} on the way, ${figures.filter(is.buy).length} to go.` : '';
-    const at = localStorage.getItem('figures-backup'); $('backupNote').textContent = at ? `Last backup: ${new Date(+at).toLocaleDateString('en-GB')}` : 'Your figures are stored in this browser only. Save a backup file now and then, from the menu.';
+    const at = localStorage.getItem('figures-backup'); $('backupNote').textContent = at ? `Last backup: ${new Date(+at).toLocaleDateString('en-GB')}` : 'Your figures are stored in this browser only. Save a backup file now and then.';
     if (!$('answer').hidden) answer();
-    if ($('menu').open) drawMenu();
     if ($('shopping').open) drawShopping();
     pages.refresh();
   }
@@ -175,7 +195,10 @@
   function answer() {
     const q = $('q').value.trim(), box = $('answer');
     if (!q) { box.hidden = true; return; }
-    const hits = Match.search(figures, q), near = hits.length && hits[0].score < Match.NEAR, strong = hits.map(h => h.figure), own = strong.filter(have), way = strong.filter(is.ordered), buy = strong.filter(is.buy);
+    let hits = Match.search(figures, q);
+    // Not here under that spelling: the built-in list knows both the Arabic and the English name.
+    if (!Match.code(q) && !(hits[0]?.score >= Match.NEAR)) { const known = Known.find(q, 12).map(x => x.known), also = figures.filter(f => known.some(x => Match.character(f, x) || (x.ar && Match.character(f, { name: x.ar, from: x.fromAr })))); if (also.length) hits = also.map(figure => ({ figure, score: 1 })); }
+    const near = hits.length && hits[0].score < Match.NEAR, strong = hits.map(h => h.figure), own = strong.filter(have), way = strong.filter(is.ordered), buy = strong.filter(is.buy);
     const [kind, head] = !hits.length ? ['none', 'You don’t have it'] : near ? ['', 'No exact match. Is it one of these?'] : own.length ? ['own', hits.length === 1 ? (needs(own[0]).length ? `You have it, but need ${needs(own[0]).join(' and ')}` : 'You already have it') : `You have ${own.length} of these ${hits.length}`]
       : way.length ? ['own', 'It’s ordered already'] : buy.length ? ['want', buy.length === 1 ? 'Not yet. It’s on your buy list' : `Not yet. ${buy.length} are on your buy list`] : ['want', 'You had it and let it go'];
     box.innerHTML = `<p class="verdict ${kind}">${head}</p><ul>${strong.slice(0, 30).map(f => `<li>${rowLink(f)}</li>`).join('')}</ul>
@@ -190,7 +213,7 @@
   const ARROW = '<svg viewBox="0 0 11 13" aria-hidden="true"><path d="M0 0l11 6.5L0 13z"/></svg>', BACK = `<a class="lab-link" href="#home" data-m="fade"><i class="back-flip">${ARROW}</i>All figures</a>`;
   const block = (text, tag = 'p', fit = '') => `<${tag} class="tb" data-m="block"${fit}><i></i><span data-split>${esc(text)}</span></${tag}>`;
   const rise = (text, cls, tag = 'p') => text ? `<${tag} class="ln ${cls}" data-m="rise" data-split>${esc(text)}</${tag}>` : '';
-  const fits = (text, room, top) => ` style="--fs:${Math.min(top, room / Math.max(...text.split(/\s+/).map(w => w.length)) / .8).toFixed(2)}vw"`;
+  const fits = (text, room, top) => ` style="--fs:${Math.min(top, room / Math.max(...text.split(/\s+/).map(w => w.length)) / .57).toFixed(2)}vw"`;
   // "Monkey D. Luffy" -> LUFFY.002, its place in the collection.
   const codeOf = f => { const n = [...figures].sort((a, b) => a.added - b.added).indexOf(f) + 1, w = f.name.normalize('NFKD').replace(/[^A-Za-z0-9 -]/g, '').trim().split(/[\s-]+/).filter(Boolean); return `${(w.findLast(x => x.length > 3) || w[0] || 'FIG').slice(0, 10).toUpperCase()}.${String(n).padStart(3, '0')}`; };
   const bars = s => `<div class="code-bars" data-m="code" aria-hidden="true">${Array.from({ length: 30 }, (_, i) => `<i style="height:${2 + s.charCodeAt(i % s.length) * (i + 3) % 4 * 1.2}px"></i>`).join('')}</div>`;
@@ -236,7 +259,7 @@
     return { kind: 'world', mode: 'ring', title: w.name, list: w.list, index: i, html, still: `<div class="no3d">${Pic.html(f)}</div>` };
   }
   const pages = Pages({
-    home: $('home'), lab: $('lab'),
+    home, lab: $('lab'), moved: spy,
     build: (kind, id, keep) => kind === 'figure' ? byId(id) && figurePage(byId(id)) : worldPage(id, keep),
     open: f => { trail = worlds().find(w => w.key === keyOf(f))?.list.map(x => x.id) || []; location.hash = `#/figure/${f.id}`; },
     front(key, i, page) {
@@ -268,11 +291,10 @@
     else if (d) pages.page()?.querySelectorAll('[data-step]')[d < 0 ? 0 : 1]?.click();
     else if (e.key === 'Enter' && now.kind === 'world' && !e.target.closest('a, button')) pages.page()?.querySelector('[data-open]')?.click();
   });
-  addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 40), { passive: true });
 
   // ---------- Add and edit ----------
   const form = $('form'), F = form.elements;
-  let editing = null, pic = { picture: '', tint: '' }, asked = 0, painted = false, results = [];
+  let editing = null, later = false, pic = { picture: '', tint: '' }, asked = 0, painted = false, results = [];
   const AS = { own: { own: 'yes' }, buy: { own: 'no', buy: true }, top: { own: 'no', buy: true, top: true }, ordered: { own: 'ordered' } };
   const FIELDS = ['name', 'from', 'kind', 'maker', 'line', 'version', 'scale', 'size', 'release', 'barcode', 'place', 'shop', 'price', 'currency', 'paid', 'wantEdition', 'notes', 'own', 'level', 'state', 'pose'], CHECKS = ['buy', 'top', 'original', 'broken', 'letgo'];
   F.pose.innerHTML = '<option value="">Pick for me</option>' + Sculpt.POSES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
@@ -287,7 +309,7 @@
     CHECKS.forEach(k => { F[k].checked = f[k]; });
     painted = f.paint.length === 3; colours(f);
     $('linkRows').textContent = ''; f.links.forEach(linkRow); if (!f.links.length) linkRow();
-    pic = { picture: f.picture, tint: f.tint }; asked++;      // drop answers still on their way for another figure
+    pic = { picture: f.picture, tint: f.tint }; later = false; asked++;      // drop answers still on their way for another figure
     $('edit-h').textContent = isNew ? 'Add a figure' : 'Edit figure'; $('del').hidden = isNew; $('found').innerHTML = '';
     $('moreFields').open = !isNew && ['version', 'barcode', 'wantEdition', 'place'].some(k => f[k]); $('standIn').open = false;
     for (const [id, k] of [['froms', 'from'], ['makers', 'maker'], ['lines', 'line'], ['shops', 'shop'], ['places', 'place']]) choices(id, k);
@@ -327,7 +349,8 @@
     const bad = $('linksRow').hidden ? null : linkRows().find(l => l.url.trim() && !Store.link(l));
     if (bad) { bad.el.setCustomValidity('That isn’t a web address. Copy it from the store’s page, like https://store.com/figure'); bad.el.reportValidity(); return; }
     localStorage.setItem('figures-currency', F.currency.value);
-    await save([{ ...(editing || { added: Date.now() }), ...draft() }], editing ? 'Changes saved' : 'Figure added');
+    const [made] = await save([{ ...(editing || { added: Date.now() }), ...draft() }], editing ? 'Changes saved' : 'Figure added');
+    if (later && !made.picture) owe([made.id]);
     $('edit').close(); $('q').value = ''; $('answer').hidden = true;
   });
   $('del').onclick = async () => { const f = editing; $('edit').close(); await save([], 'Figure deleted', [f]); };
@@ -345,42 +368,67 @@
   $('edit').addEventListener('paste', e => { const f = [...e.clipboardData.files].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); usePhoto(f); } });
   for (const t of ['dragenter', 'dragover', 'dragleave', 'drop']) $('edit').addEventListener(t, e => { e.preventDefault(); $('drop').classList.toggle('over', t === 'dragenter' || t === 'dragover'); if (t === 'drop') { const f = [...e.dataTransfer.files].find(x => x.type.startsWith('image/')); if (f) usePhoto(f); else toast('That page only gave its address, not the picture. Copy the picture and paste it here instead.'); } });
 
-  // The character, from AniList and Wikipedia.
-  const thumb = x => x.picture ? `<img src="${esc(x.picture)}" alt="" loading="lazy" onerror="this.className='nopic';this.removeAttribute('src')">` : '<span class="nopic"></span>';
+  // The character, from AniList and Wikipedia, and from the built-in list (js/known.js), which needs no internet.
+  const thumb = x => x.picture ? `<img src="${esc(x.picture)}" alt="" loading="lazy" onerror="this.className='nopic';this.removeAttribute('src')">` : x.known ? `<span class="mini">${Pic.html(Store.clean({ ...x, id: 'known' }))}</span>` : '<span class="nopic"></span>';
+  // Online answers add their picture to the suggestions already showing; new ones go underneath, so nothing moves under the pointer.
+  const join = (shown, more) => [...shown.map(x => ({ ...x, picture: x.picture || more.find(y => y.picture && Match.character(x, y))?.picture || '' })), ...more.filter(y => !shown.some(x => Match.character(x, y)))];
   const about = x => esc([x.from || x.about, KIND[x.kind]].filter(Boolean).join(' · '));
   $('lookup').onclick = async () => {
     const d = draft(), turn = ++asked;
     if (!d.name.trim()) { $('found').innerHTML = '<p class="hint" style="padding:10px">Type the character’s name first.</p>'; return; }
-    $('found').innerHTML = '<p class="hint" style="padding:10px">Looking…</p>'; let html;
+    const known = Known.find(`${d.name} ${d.from}`.trim()).concat(d.from.trim() ? Known.find(d.name) : []).filter((x, i, all) => all.findIndex(y => y.known === x.known) === i).slice(0, 6); let html;
+    const rows = list => { results = list; return list.map((x, i) => `<button type="button" data-n="${i}">${thumb(x)}<span><b dir="auto">${esc(x.name)}</b><span dir="auto">${about(x)}</span></span></button>`).join(''); };
+    const put = html => { $('found').innerHTML = `<div class="found">${html}</div>`; Sculpt.fill($('found')); };
+    put(rows(known) + '<p class="hint" style="padding:10px">Looking for more…</p>');
     try {
       let list = await Lookup.find(`${d.name} ${d.from}`.trim()); if (!list.length && d.from.trim()) list = await Lookup.find(d.name);
       if (turn !== asked) return;
-      results = list; html = list.length ? list.map((x, i) => `<button type="button" data-n="${i}">${thumb(x)}<span><b dir="auto">${esc(x.name)}</b><span dir="auto">${about(x)}</span></span></button>`).join('') : '<p class="hint" style="padding:10px">Nothing found. Fill it in yourself and add a picture.</p>';
-    } catch { html = '<p class="hint" style="padding:10px">Couldn’t reach the catalogues. Check your connection and try again.</p>'; }
-    if (turn === asked) $('found').innerHTML = `<div class="found">${html}</div>`;
+      html = rows(join(known, list)) || '<p class="hint" style="padding:10px">Nothing found. Fill it in yourself and add a picture.</p>';
+    } catch { html = known.length ? rows(known) + '<p class="hint" style="padding:10px">You’re offline, so these come from the built-in list. The picture is fetched when you’re back online.</p>' : '<p class="hint" style="padding:10px">Couldn’t reach the catalogues, and the built-in list doesn’t have this one. Fill it in yourself.</p>'; }
+    if (turn === asked) put(html);
   };
   $('found').onclick = async e => {
     const x = results[e.target.closest('[data-n]')?.dataset.n]; if (!x) return;
     if (!Lookup.arabic(F.name.value) || Lookup.arabic(x.name)) F.name.value = x.name;      // never swap an Arabic name for its Latin spelling
     F.from.value = F.from.value || x.from; if (x.kind && !F.kind.value) F.kind.value = x.kind;
-    $('found').innerHTML = ''; sync();
+    if (x.known && !F.pose.value) { F.pose.value = x.pose; if (x.paint.length === 3) { painted = true; x.paint.forEach((c, i) => { F['c' + i].value = c; }); } }
+    later = !x.picture; $('found').innerHTML = ''; sync();
     if (x.picture) await setPic(() => Lookup.picture(x.picture), () => toast('That picture couldn’t be downloaded. You can add one yourself.'));
   };
 
   // ---------- Missing pictures in the background, one a second, only when the match is certain ----------
   let working = false;
-  async function findPictures() {
-    if (working) return;
-    const bare = figures.filter(f => !f.picture).map(f => f.id); if (!bare.length) return toast('Every figure has a picture');
-    working = true; let found = 0, failed = 0, left = bare.length; toast(`Looking for ${count(left, 'picture')} of the characters. You can keep using the page.`);
-    for (const id of bare) {
+  // Pictures asked for without internet wait in this list until there is some.
+  const OWED = 'figures-pictures-owed', owed = () => { try { return JSON.parse(localStorage.getItem(OWED)) || []; } catch { return []; } };
+  const owe = ids => { localStorage.setItem(OWED, JSON.stringify([...new Set([...owed(), ...ids])].filter(byId))); pay(); };
+  const paid = id => localStorage.setItem(OWED, JSON.stringify(owed().filter(x => x !== id)));
+  // Arabic names are looked up by their English spelling.
+  // A full name on the built-in list is sure enough by itself, since catalogues may call the series something else (Detective Conan, Case Closed).
+  async function pictureOf(f) {
+    const k = Known.look(f); let g = await Lookup.pictureFor(k ? { ...f, name: k.name, from: k.series } : f);
+    if (!g && k?.name.includes(' ')) g = await Lookup.pictureFor({ ...f, name: k.name, from: '' });
+    return g && { ...g, from: f.from || (k ? k.from : g.from), kind: f.kind || k?.kind || g.kind };
+  }
+  async function fetchPictures(ids) {
+    working = true; let found = 0, failed = 0, left = ids.length;
+    for (const id of ids) {
       $('pictures').textContent = `Finding pictures, ${left--} to go`;
-      const f = byId(id); if (!f || f.picture) continue;
-      try { const got = await Lookup.pictureFor(f); failed = 0; if (got?.picture && byId(id) && !byId(id).picture) { await save([{ ...byId(id), ...got }]); found++; } } catch { if (++failed === 3) break; }
+      const f = byId(id); if (!f || f.picture) { paid(id); continue; }
+      try { const got = await pictureOf(f); failed = 0; paid(id); if (got?.picture && byId(id) && !byId(id).picture) { await save([{ ...byId(id), ...got }]); if (added.includes(id)) drawAdded(); found++; } } catch { if (++failed === 3 || !navigator.onLine) { failed = 3; break; } }
       await new Promise(r => setTimeout(r, 1000));
     }
     working = false; $('pictures').textContent = 'Find missing pictures';
-    toast(failed === 3 ? 'Couldn’t reach the catalogues. Try again when you’re online.' : found ? `${count(found, 'picture')} found` : 'No sure matches found. You can add your own pictures.');
+    return { found, failed: failed === 3 };
+  }
+  async function pay() { const ids = owed(); if (working || !ids.length || !navigator.onLine) return; const { failed } = await fetchPictures(ids); if (!failed && owed().some(id => !ids.includes(id))) pay(); }
+  addEventListener('online', () => setTimeout(pay, 1500));
+  async function findPictures() {
+    if (working) return;
+    const bare = figures.filter(f => !f.picture).map(f => f.id); if (!bare.length) return toast('Every figure has a picture');
+    if (!navigator.onLine) { owe(bare); return toast(`You’re offline. ${count(bare.length, 'picture')} will be looked for when you’re back online.`); }
+    toast(`Looking for ${count(bare.length, 'picture')} of the characters. You can keep using the page.`);
+    const { found, failed } = await fetchPictures(bare);
+    toast(failed ? 'Couldn’t reach the catalogues. Try again when you’re online.' : found ? `${count(found, 'picture')} found` : 'No sure matches found. You can add your own pictures.');
   }
 
   // ---------- Quick add: type, Enter, next ----------
@@ -395,7 +443,7 @@
   }
   function drawPicks() {
     $('qList').innerHTML = picks.map((p, i) => { const mine = figures.find(f => Match.character(f, p)); return `<li role="option" id="qo${i}" data-n="${i}" aria-selected="${i === sel}">${thumb(p)}<span><b dir="auto">${esc(p.name)}</b><span dir="auto">${about(p)}</span></span>${mine ? `<em>${have(mine) ? 'You have one' : 'Already listed'}</em>` : ''}</li>`; }).join('');
-    $('qName').setAttribute('aria-expanded', picks.length > 0);
+    Sculpt.fill($('qList')); $('qName').setAttribute('aria-expanded', picks.length > 0);
     if (sel >= 0) $('qName').setAttribute('aria-activedescendant', 'qo' + sel); else $('qName').removeAttribute('aria-activedescendant');
     $('qo' + sel)?.scrollIntoView({ block: 'nearest' });
   }
@@ -405,11 +453,11 @@
   }
   $('qName').oninput = () => {
     const text = $('qName').value.trim(), turn = ++webTurn; sel = -1; sure = ''; say(''); clearTimeout(webTimer);
-    if (text.length < 3) { picks = []; drawPicks(); return; }
+    const p = Match.parseLine(text), q = `${p.name} ${p.from}`.trim(); picks = text.length < 2 ? [] : Known.find(q, 6); drawPicks();
+    if (text.length < 3) return;
     webTimer = setTimeout(async () => {
-      const p = Match.parseLine(text); let list;
-      try { list = await Lookup.find(`${p.name} ${p.from}`.trim()); } catch { return; }      // offline: typing still works
-      if (turn === webTurn) { picks = list.slice(0, 8); drawPicks(); }
+      let list; try { list = await Lookup.find(q); } catch { return; }      // offline: the built-in list is already showing
+      if (turn === webTurn) { picks = join(picks, list).slice(0, 10); drawPicks(); }
     }, 450);
   };
   $('qName').onkeydown = e => {
@@ -418,11 +466,12 @@
   };
   const asNow = () => ({ ...AS[Q.as.value], level: $('qLevelRow').hidden ? '' : Q.level.value, currency: localStorage.getItem('figures-currency') || 'EGP' });
   async function quickAdd(p, anyway) {
-    const line = Match.parseLine($('qName').value).line, f = { name: p.name, from: p.from || '', kind: p.kind || figures.find(x => keyOf(x) && keyOf(x) === Match.norm(p.from))?.kind || '', line: p.line || line }, twin = figures.find(x => Match.same(x, f));
+    const line = Match.parseLine($('qName').value).line, k = p.known ? p : Known.look(p), f = { name: p.name, from: p.from || k?.from || '', pose: k?.pose || '', paint: k?.paint || [], kind: p.kind || k?.kind || figures.find(x => keyOf(x) && keyOf(x) === Match.norm(p.from))?.kind || '', line: p.line || line }, twin = figures.find(x => Match.same(x, f));
     if (twin && !anyway) { say(`<b dir="auto">${esc(twin.name)}</b>${make(twin) ? ` (${esc(make(twin))})` : ''}: ${esc(status(twin))}. Press Enter again to add it anyway.`, have(twin)); return false; }
     const [made] = await save([{ ...f, ...asNow(), added: Date.now() }]);
     added.unshift(made.id); say(''); drawAdded();
-    if (p.picture) Lookup.picture(p.picture).then(async got => { if (byId(made.id)) { await save([{ ...byId(made.id), ...got }]); drawAdded(); } }, () => {});
+    if (p.picture) Lookup.picture(p.picture).then(async got => { if (byId(made.id)) { await save([{ ...byId(made.id), ...got }]); drawAdded(); } }, () => owe([made.id]));
+    else if (k || !navigator.onLine) owe([made.id]);
     return true;
   }
   async function quickTry(p) { const key = p.name + '|' + p.from; if (await quickAdd(p, sure === key)) { $('qName').value = ''; picks = []; sel = -1; sure = ''; drawPicks(); } else sure = key; $('qName').focus(); }
@@ -449,14 +498,14 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'my-figures', version: 1, saved: new Date().toISOString(), figures }, null, 1)], { type: 'application/json' }));
     a.download = `mogassamaty-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); localStorage.setItem('figures-backup', Date.now()); render();
   }
-  $('restoreFile').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return; let data;
-    try { data = JSON.parse(await f.text()); } catch { /* answered just below */ } e.target.value = '';
+  $('restoreFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; const text = await f.text(); e.target.value = ''; openFile(text); };
+  async function openFile(text) {
+    let data; try { data = JSON.parse(text); } catch { /* answered just below */ }
     if (data?.app !== 'my-figures' || !Array.isArray(data.figures)) { toast('That isn’t a Mogassamaty backup file.'); return; }
     // Merge: the newer version of each figure wins, and nothing here is removed.
     const incoming = data.figures.filter(x => x && x.name).map(Store.clean).filter(x => { const mine = byId(x.id); return !mine || x.updated > mine.updated; });
     if (incoming.length) await Store.put(incoming); await load(); toast(incoming.length ? `${count(incoming.length)} restored` : 'Everything in that backup is already here');
-  };
+  }
 
   // ---------- Shopping list: what's still owed on orders, then shop by shop ----------
   function drawShopping() {
@@ -475,7 +524,7 @@
   const ACT = {
     add: (f, el) => { const q = $('q').value.trim(); $('answer').hidden = true; openForm({ ...AS[el.dataset.as], ...('q' in el.dataset ? Match.code(q) ? { barcode: q } : Match.parseLine(q) : {}) }, true); },
     quick: (f, el) => openQuick(el.dataset.as), edit: f => openForm(f), pictures: findPictures, backup, restore: () => $('restoreFile').click(),
-    menu: () => { drawMenu(); $('menu').showModal(); }, shopping: () => { drawShopping(); $('shopping').showModal(); },
+    shopping: () => { drawShopping(); $('shopping').showModal(); },
     bulk: () => { $('bulkForm').reset(); $('bulkForm').oninput(); $('bulk').showModal(); },
     order: f => change(f, { own: 'ordered', top: false }, 'Ordered. It’s on its way.'),
     got: f => change(f, { own: 'yes', buy: false, top: false, level: '', version: f.version || f.wantEdition, wantEdition: '', state: f.state || 'display', paid: '' }, `${f.name} is on your shelf`),
@@ -484,20 +533,19 @@
     gone: f => change(f, { own: 'gone', letgo: false, top: false, buy: false }, 'Marked as gone. Search will still remember it.'), keep: f => change(f, { letgo: false }, 'Keeping it'),
     want: f => change(f, { buy: true }, 'On your buy list'),
     tog: (f, el) => change(f, { [el.dataset.k]: !f[el.dataset.k], ...(el.dataset.k === 'buy' && f.buy ? { top: false } : {}) }), state: (f, el) => change(f, { state: f.state === el.dataset.v ? '' : el.dataset.v }),
-    samples: () => { $('menu').close(); return addSamples(); }, 'clear-samples': () => { $('menu').close(); return save([], 'Sample figures removed', figures.filter(f => f.sample)); },
+    samples: () => addSamples(), 'clear-samples': () => save([], 'Sample figures removed', figures.filter(f => f.sample)),
   };
-  document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el) return; const f = el.dataset.id && byId(el.dataset.id); if (el.dataset.id && !f) return; if (el.closest('#menu') && !['pictures', 'backup'].includes(el.dataset.act)) $('menu').close(); ACT[el.dataset.act](f, el); });
+  document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el) return; const f = el.dataset.id && byId(el.dataset.id); if (el.dataset.id && !f) return; if (el.closest('#menu')) $('menu').hidePopover(); ACT[el.dataset.act](f, el); });
   document.addEventListener('change', e => { if (e.target.matches('[data-level]')) change(byId(e.target.dataset.id), { level: e.target.value }); });
 
   // ---------- Start ----------
   const addSamples = () => Store.put(SAMPLES.map((f, i) => Store.clean({ ...f, id: 'sample-' + i, sample: true, added: Date.now() - i * 1000 }))).then(load);      // fixed ids: two tabs can't add them twice
   Store.onChange(load); navigator.storage?.persist?.();
-  // Offline copy, for the published site. Off on localhost so edits show at once; ?sw turns it on there.
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.search === '?sw')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  window.App = { toast, openForm, openFile, act: what => ACT[what](null, document.body) };      // for js/pwa.js
   (async () => {
     await load();
     // Dummy figures fill an empty collection once. Removed ones stay removed.
     if (!figures.length && !localStorage.getItem('figures-samples')) { await addSamples(); localStorage.setItem('figures-samples', '1'); }
-    pages.go();
+    pages.go(); spy(); dispatchEvent(new Event('drawn')); pay();
   })().catch(e => { console.error(e); $('top').classList.add('is-empty'); $('heroEmpty').hidden = false; $('heroEmpty').innerHTML = '<p>This browser isn’t letting the page store anything, so figures can’t be saved. Leave private browsing, or open it in another browser.</p>'; });
 })();

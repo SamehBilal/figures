@@ -2,40 +2,62 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mogassamaty · مجسماتي</title>
-<meta name="description" content="The figures I have, want and am waiting for.">
-<meta name="theme-color" content="#efefed">
+<meta name="description" content="Every figure I have, want and am waiting for.">
+<meta name="theme-color" content="#EDEBE6">
+<meta name="apple-mobile-web-app-title" content="مجسماتي">
 <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
-<link rel="stylesheet" href="assets/fonts/ui/ui.css">
-<link rel="stylesheet" href="assets/fonts/markazi-text/markazi-text.css">
-<link rel="stylesheet" href="assets/fonts/noto-sans-arabic/noto-sans-arabic.css">
+<link rel="apple-touch-icon" href="assets/icons/mogassamaty-192.png">
+<link rel="preload" href="assets/fonts/noto-kufi-arabic/noto-kufi-arabic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/amiri/amiri-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/noto-kufi-arabic/noto-kufi-arabic.css">
+<link rel="stylesheet" href="assets/fonts/amiri/amiri.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/lab.css">
 </head>
 <body>
+<div class="splash" id="splash" aria-hidden="true">
+  <svg class="mark" viewBox="0 0 50 19" fill="currentColor" fill-rule="evenodd">
+    <svg class="mk-tail" x="0" y="11" width="50" height="8" viewBox="0 11 50 8"><path d="M0 11h6v2H2v4h48v2H0z"/></svg>
+    <svg class="mk-teeth" x="2" y="3" width="31.500" height="10" viewBox="2 3 31.500 10"><path d="M4 7h2v4H4zM2.500 3.500h2v2h-2zM5.500 3.500h2v2h-2zM10 11h2V6h6v5h2.500V7h2v4H25V7h2v4h2.500V7h2v4h2v2H10zM14 8v3h2V8z"/></svg>
+    <svg class="mk-alef" x="8" y="0" width="2" height="13" viewBox="8 0 2 13"><path d="M8 1h2v12H8z"/></svg>
+    <svg class="mk-head" x="33.500" y="6" width="16.500" height="10" viewBox="33.500 6 16.500 10"><path d="M33.500 11H39V8h-5V6h7v5h2.500V6H50v7H33.500zM45.500 8v3H48V8zM36.500 14h2v2h-2z"/></svg>
+  </svg>
+</div>
 <header class="top">
-  <a class="brand" href="#top"><span class="brand-ar" lang="ar">مجسماتي</span><span class="brand-en">Mogassamaty</span></a>
+  <a class="brand logo" href="#top" aria-label="Mogassamaty, back to the top"><svg class="logo-mark" viewBox="0 0 50 19" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M0 11h4V7h2v6H2v4h48v2H0zM2.500 3.500h2v2h-2zM5.500 3.500h2v2h-2zM8 1h2v10h2V6h6v5h2.500V7h2v4H25V7h2v4h2.500V7h2v4H39V8h-5V6h7v5h2.500V6H50v7H8zM14 8v3h2V8zM45.500 8v3H48V8zM36.500 14h2v2h-2z"/></svg><span class="logo-en" aria-hidden="true">MOGASSAMATY</span></a>
   <div class="find" id="find" role="search">
     <input id="q" type="search" autocomplete="off" dir="auto" placeholder="Do I have it? / هل عندي؟" aria-label="Search your figures by character, series, maker or barcode" aria-controls="answer">
     <div class="answer" id="answer" aria-live="polite" hidden></div>
   </div>
   <div class="top-acts">
-    <button class="btn" data-act="quick" aria-label="Add figures"><span aria-hidden="true">+</span><span class="wide-only">Add figures</span></button>
-    <button class="burger" id="more" aria-label="Menu" aria-haspopup="dialog" data-act="menu"><i></i><i></i><i></i></button>
+    <button class="btn" data-act="quick">Add figures<span class="wide-only"> / <span lang="ar" class="ar">أضف مجسمات</span></span></button>
+    <button class="btn" id="more" popovertarget="menu" aria-label="More: add a list, back up, restore">More<span class="wide-only"> / <span lang="ar" class="ar">المزيد</span></span></button>
   </div>
+  <div id="menu" popover>
+    <button data-act="shopping">Shopping list</button>
+    <button data-act="bulk">Add a list of figures</button>
+    <button data-act="pictures" id="pictures">Find missing pictures</button>
+    <button id="appMenu">Install the app</button>
+    <button data-act="backup">Save a backup file</button>
+    <button data-act="restore">Restore from a backup</button>
+    <button data-act="samples" id="addSamples" hidden>Show sample figures</button>
+    <button data-act="clear-samples" id="clearSamples" hidden>Remove sample figures</button>
+    <p id="backupNote"></p>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
 </header>
 
 <main id="home">
   <section id="top" class="hero" aria-labelledby="h-hero">
     <div class="w-canvas" aria-hidden="true"></div>
     <div class="w-cards" role="group" aria-label="Most wanted figures. Use the arrow keys to browse and Enter to open."></div>
-    <div class="w-quote"><i class="dash"></i><p></p></div>
+    <div class="w-quote"><p></p></div>
     <div class="w-count"></div>
-    <aside class="w-title"><i class="dash"></i><h1 id="h-hero">Most<br>wanted</h1><p id="heroSub"></p></aside>
+    <aside class="w-title"><h1 id="h-hero">Most <br>wanted</h1><span class="lbl" id="heroAr" lang="ar">الأهم</span><p id="heroSub"></p></aside>
     <div class="w-hint">
       <button data-turn="-1" aria-label="Previous figure"><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 1 1.5 8 8 15"/></svg></button>
       <p>Drag the reel<br><span lang="ar" class="ar">اسحب البكرة</span></p>
@@ -45,8 +67,7 @@
   </section>
 
   <section id="lists" class="lists" aria-labelledby="h-lists">
-    <h2 class="vh" id="h-lists">My lists</h2>
-    <div class="list-tabs" id="listTabs" role="group" aria-label="Choose a list"></div>
+    <div class="sec-head"><h2 class="sec-h" id="h-lists">Want to buy</h2><p class="lbl" id="listAr" lang="ar">أريد شراءها</p></div>
     <p class="list-note" id="listNote"></p>
     <div class="mi-slider" id="slider">
       <div class="mi-stage"></div>
@@ -58,11 +79,26 @@
   </section>
 
   <section id="worlds" class="worlds" aria-labelledby="h-worlds">
-    <div class="worlds-head"><h2 id="h-worlds">Worlds I love</h2><p lang="ar" class="ar">عوالم أحبها</p></div>
+    <div class="sec-head worlds-head"><h2 class="sec-h" id="h-worlds">Worlds I love</h2><p class="lbl" lang="ar">عوالم أحبها</p></div>
     <div id="worldCols"></div>
   </section>
 
-  <footer class="foot"><p id="footCount"></p><p class="foot-small" id="backupNote"></p></footer>
+  <footer class="foot">
+    <div class="foot-figures" id="footFigures" aria-hidden="true"></div>
+    <div class="foot-in">
+      <a class="logo" href="#top" aria-label="Mogassamaty, back to the top"><svg class="logo-mark" viewBox="0 0 50 19" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M0 11h4V7h2v6H2v4h48v2H0zM2.500 3.500h2v2h-2zM5.500 3.500h2v2h-2zM8 1h2v10h2V6h6v5h2.500V7h2v4H25V7h2v4h2.500V7h2v4H39V8h-5V6h7v5h2.500V6H50v7H8zM14 8v3h2V8zM45.500 8v3H48V8zM36.500 14h2v2h-2z"/></svg><span class="logo-en" aria-hidden="true">MOGASSAMATY</span></a>
+      <p class="foot-line">Every figure I have, want and am waiting for. <span lang="ar" dir="rtl">كل مجسم عندي، أو أريده، أو أنتظره.</span></p>
+      <p class="foot-count lbl" id="footCount"></p>
+      <nav class="foot-lists" id="footLists" aria-label="All lists"></nav>
+      <div class="acts foot-acts">
+        <button class="btn solid" data-act="quick">Add figures / <span lang="ar" class="ar">أضف مجسمات</span></button>
+        <button class="btn" data-act="shopping">Shopping list / <span lang="ar" class="ar">قائمة الشراء</span></button>
+        <button class="btn" data-act="backup">Save a backup / <span lang="ar" class="ar">نسخة احتياطية</span></button>
+        <button class="btn" data-install>Install the app / <span lang="ar" class="ar">ثبّت التطبيق</span></button>
+        <a class="btn" href="#top">Back to top / <span lang="ar" class="ar">إلى الأعلى</span> ↑</a>
+      </div>
+    </div>
+  </footer>
 </main>
 
 <div id="lab" hidden>
@@ -70,22 +106,6 @@
   <div class="lab-stage" id="stage" aria-hidden="true"></div>
   <div id="labPages"></div>
 </div>
-
-<dialog id="menu" class="drawer" aria-labelledby="menu-h">
-  <div class="drawer-in">
-    <header><div><p class="lbl">Mogassamaty</p><h2 id="menu-h">My collection</h2></div><button class="x" data-close aria-label="Close"></button></header>
-    <ul id="menuLists" class="menu-lists"></ul>
-    <div class="menu-tools">
-      <button data-act="shopping">Shopping list</button>
-      <button data-act="bulk">Add a list of figures</button>
-      <button data-act="pictures" id="pictures">Find missing pictures</button>
-      <button data-act="backup">Save a backup file</button>
-      <button data-act="restore">Restore from a backup</button>
-      <button data-act="samples" id="addSamples" hidden>Show sample figures</button>
-      <button data-act="clear-samples" id="clearSamples" hidden>Remove sample figures</button>
-    </div>
-  </div>
-</dialog>
 
 <dialog id="edit" class="sheet" aria-labelledby="edit-h">
   <form id="form" method="dialog" novalidate>
@@ -102,7 +122,7 @@
           <label class="wide">Character or figure<input name="name" required dir="auto" autocomplete="off"></label>
           <div class="wide dupe" id="dupe" aria-live="polite" hidden></div>
           <label class="wide">From <span class="hint">the anime, movie or game</span><input name="from" dir="auto" list="froms" autocomplete="off"><datalist id="froms"></datalist></label>
-          <div class="wide finder"><button type="button" class="btn small" id="lookup">Find the character</button><span class="hint">Asks anilist.co and wikipedia.org</span></div>
+          <div class="wide finder"><button type="button" class="btn small" id="lookup">Find the character</button><span class="hint" id="lookupHint">From a built-in list, anilist.co and wikipedia.org</span></div>
           <div class="wide" id="found" aria-live="polite"></div>
           <fieldset class="seg wide"><legend>Kind</legend>
             <label><input type="radio" name="kind" value="anime"><span>Anime</span></label>
@@ -235,6 +255,19 @@
   </div>
 </dialog>
 
+<dialog id="appBox" class="sheet" aria-labelledby="app-h">
+  <div class="sheet-in">
+    <header><h2 id="app-h">Install Mogassamaty</h2><button type="button" class="x" data-close aria-label="Close"></button></header>
+    <div class="sheet-body">
+      <div class="app-shots" id="appShots" tabindex="0" role="group" aria-label="Screenshots"></div>
+      <ol class="app-how" id="appHow"></ol>
+      <div class="app-state"><p id="appState" role="status"></p><button type="button" class="btn small" id="appSave" hidden>Try again</button></div>
+      <p class="hint">Without internet you can open, search, add, edit, move and back up figures, print the shopping list, and add your own pictures. Character suggestions come from a built-in list. Only finding pictures online and opening store links need a connection.</p>
+    </div>
+    <footer><span class="grow"></span><button type="button" class="btn" data-close>Close</button><button type="button" class="btn solid" id="appGo" hidden>Install / <span lang="ar" class="ar">ثبّت</span></button></footer>
+  </div>
+</dialog>
+
 <input type="file" id="restoreFile" accept=".json,application/json" class="vh" tabindex="-1" aria-hidden="true">
 <div class="grain" aria-hidden="true"></div>
 <div id="toast" popover="manual" role="status"></div>
@@ -244,6 +277,7 @@
 <script src="assets/vendor/gsap/CustomEase.min.js"></script>
 <script src="js/match.js"></script>
 <script src="js/store.js"></script>
+<script src="js/known.js"></script>
 <script src="js/lookup.js"></script>
 <script src="js/sculpt.js"></script>
 <script src="js/picture.js"></script>
@@ -252,6 +286,8 @@
 <script src="js/stage.js"></script>
 <script src="js/pages.js"></script>
 <script src="js/samples.js"></script>
+<script src="js/splash.js"></script>
 <script src="js/app.js"></script>
+<script src="js/pwa.js"></script>
 </body>
 </html>

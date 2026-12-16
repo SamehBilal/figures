@@ -12,7 +12,7 @@
   const PEOPLE = POSES.map(p => p[0]).filter(k => !['trooper', 'idol', 'robot', 'kaiju', 'creature'].includes(k));
   const pose = f => f.pose || PEOPLE[hash(f.name + '|' + f.from) % PEOPLE.length];
   const paint = f => f.paint?.length === 3 ? f.paint : PAINTS[f.pose ? POSES.findIndex(p => p[0] === f.pose) : hash(f.from + f.name) % PAINTS.length];
-  const SKIN = '#f0c6a4', GREY = '#a9b4bf';
+  const SKIN = '#f0c6a4', GREY = '#b5afa3';
   const V = (x, y, z) => new T.Vector3(x, y, z);
   const mix = (a, b, t) => '#' + new T.Color(a).lerp(new T.Color(b), t).getHexString();
 

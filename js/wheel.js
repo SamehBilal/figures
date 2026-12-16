@@ -30,7 +30,7 @@
     const nx = noise.getContext('2d'); for (let y = 0; y < 256; y++) { const s = 198 + Math.floor(Math.random() * 44); nx.fillStyle = `rgb(${s},${s},${s - 3})`; nx.fillRect(0, y, 256, 1); }
     const brushed = new T.CanvasTexture(noise); brushed.wrapS = brushed.wrapT = T.RepeatWrapping;
     const mat = (color, metalness, roughness, more) => new T.MeshStandardMaterial({ color: lin(color), metalness, roughness, ...more });
-    const metal = mat('#c9c8c4', .72, .38, { roughnessMap: brushed }), dark = mat('#26252a', .3, .34), gold = mat('#c59b27', .85, .3), red = mat('#9e1b32', .1, .36);
+    const metal = mat('#c9c8c4', .72, .38, { roughnessMap: brushed }), dark = mat('#26252a', .3, .34), gold = mat('#c59b27', .85, .3), red = mat('#A02A1E', .1, .36);
     const add = (geo, m, z = 0) => { const x = new T.Mesh(geo, m); x.position.z = z; x.castShadow = x.receiveShadow = true; g.add(x); return x; };
 
     // The film on the rim, face on: its frames and sprocket holes turn with the cards.
@@ -70,9 +70,9 @@
 
     const loops = () => list.length >= 5, mod = (n, m) => ((n % m) + m) % m, limit = n => loops() ? n : Math.max(0, Math.min(list.length - 1, n));
     function size() {
-      const w = root.clientWidth, h = root.clientHeight, small = w < 640, mid = w < 1024;
+      const w = root.clientWidth, h = root.clientHeight, small = innerWidth < 768, mid = w < 1024;
       if (!w || !h) return;
-      const card = small ? Math.min(172, h * .24) : Math.max(170, Math.min(250, h * .27)), cardH = card * .92 + (small ? 70 : 78);
+      const card = small ? Math.min(208, h * .28, w * .52) : Math.max(170, Math.min(250, h * .27)), cardH = card * .92 + (small ? 70 : 78);
       const rad = (small ? Math.min(w * 1.45, h * .92) : mid ? Math.min(w * 1.05, h * 1.15) : Math.min(w * .82, h * 1.32)) / 2, top = h * (small ? .7 : .62), gap = small ? 14 : 22, orbit = rad + gap + cardH / 2;
       box = { w, h, card, cx: w / 2, cy: top + rad, orbit, step: Math.max(small ? .44 : mid ? .39 : .355, (card + 18) / orbit) };
       root.style.setProperty('--card', card + 'px');
@@ -80,7 +80,7 @@
       // The quote and the number keep to the middle card, the title stands to its right.
       const l = box.cx - card / 2, t = top - gap - cardH;
       Object.assign(quote.style, { left: l + 'px', bottom: h - t + 12 + 'px', width: card + 'px' }); Object.assign(count.style, { left: l - 30 + 'px', top: t + 12 + 'px' });
-      if (small) title.style.cssText = ''; else Object.assign(title.style, { left: l + card + (mid ? 28 : 52) + 'px', top: Math.max(96, t - 12) + 'px' });
+      if (small) title.style.cssText = ''; else Object.assign(title.style, { left: l + card + (mid ? 28 : 52) + 'px', top: Math.max(24, t - 6) + 'px' });
       wake();
     }
     function settle(now, n) {
@@ -103,7 +103,7 @@
         if (loops()) { d = mod(d, n); if (d > n / 2) d -= n; }
         const a = Math.abs(d), th = d * box.step;
         let o = a < .02 ? 1 : a <= 1.2 ? Math.max(.32, 1 - a * .62) : Math.max(0, .34 - (a - 1.2) * .16);
-        if (d > 0 && box.w >= 640) o *= 1 - .55 * Math.max(0, 1 - Math.abs(d - 1) * 1.6);      // the title stands over this one
+        if (d > 0 && innerWidth >= 768) o *= 1 - .55 * Math.max(0, 1 - Math.abs(d - 1) * 1.6);      // the title stands over this one
         if (loops()) o *= Math.min(1, Math.max(0, (n / 2 - a) / .4));      // unseen while it jumps from one end to the other
         c.style.visibility = o > .01 && Math.abs(th) < 1.7 ? 'visible' : 'hidden';
         if (o <= .01) return;
@@ -127,7 +127,7 @@
       if (!drag || e.pointerId !== drag.id) return;
       const dx = e.clientX - drag.x; moved = Math.max(moved, Math.abs(dx));
       if (moved > 4) root.classList.add('dragging');
-      to = limit(drag.from - dx * (box.w < 640 ? .0055 : .0038)); wake();
+      to = limit(drag.from - dx * (innerWidth < 768 ? .0055 : .0038)); wake();
     });
     const drop = () => { if (!drag) return; drag = null; root.classList.remove('dragging'); to = limit(Math.round(to)); wake(); };
     addEventListener('pointerup', drop); addEventListener('pointercancel', drop); addEventListener('blur', drop);
@@ -159,7 +159,7 @@
 
     return { turn, set(next) {
       const keep = list[shown]?.id; list = next; shown = -1;
-      stage.innerHTML = list.map(f => `<a class="w-card" href="#/figure/${f.id}" draggable="false"><span class="w-pic">${Pic.html(f)}<i class="fold"></i></span><span class="w-cap"><b dir="auto">${Pic.esc(f.name)}</b><em dir="auto">${Pic.esc(f.from || f.line || 'Figure')}</em></span></a>`).join('');
+      stage.innerHTML = list.map(f => `<a class="w-card" href="#/figure/${f.id}" draggable="false"><span class="w-pic">${Pic.html(f)}</span><span class="w-cap"><b dir="auto">${Pic.esc(f.name)}</b><em dir="auto">${Pic.esc(f.from || f.line || 'Figure')}</em></span></a>`).join('');
       cards = [...stage.children];
       const i = list.findIndex(f => f.id === keep); at = to = limit(i >= 0 ? i : list.length > 3 ? 1 : 0);
       stage.querySelectorAll('img').forEach((im, n) => {

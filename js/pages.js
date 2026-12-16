@@ -64,10 +64,11 @@
   };
   const each = (page, fn) => Object.entries(MOVES).forEach(([k, m]) => { const els = all(page, `[data-m=${k}]`); els.forEach((el, i) => fn(m, el, i, els.length)); });
 
-  window.Pages = function ({ home, lab, build, front, open }) {
+  window.Pages = function ({ home, lab, build, front, open, moved }) {
     const holder = lab.querySelector('#stage'), room = lab.querySelector('#labPages'), root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
     let stage, now = { kind: 'home' }, page = null, running = null, homeY = 0, from = null, view = null;
     history.scrollRestoration = 'manual';
+    const headTall = () => document.querySelector('.top').offsetHeight;      // the pages start under the top bar
     const jump = y => scrollTo({ top: y, behavior: 'instant' });
     const route = () => { const m = location.hash.match(/^#\/(figure|world)\/(.+)$/); try { return m ? { kind: m[1], id: decodeURIComponent(m[2]) } : { kind: 'home' }; } catch { return { kind: 'home' }; } };
     const theStage = () => stage ||= Stage(holder, { onFront: i => { if (now.kind === 'world' && view && i !== view.index) { view.index = i; front(now.id, i, page); } }, onOpen: f => open(f) });
@@ -77,7 +78,7 @@
       if (!theStage().ok) el.insertAdjacentHTML('afterbegin', v.still); Sculpt.fill(el); return el;
     }
     // What can be seen of the home page right now, in reading order.
-    const homeBits = () => all(home, '.w-title, .w-quote, .w-count, .w-cards, .w-hint, .list-tabs, .list-note, .mi-row > li, .mi-slider nav, .worlds-head, .box, .foot').filter(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width; });
+    const homeBits = () => all(home, '.w-title, .w-quote, .w-count, .w-cards, .w-hint, .sec-head, .list-note, .mi-row > li, .mi-slider nav, .box, .foot-figures, .foot-in').filter(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width; });
 
     function arrive(v) {
       document.title = v ? `${v.title} · Mogassamaty` : 'Mogassamaty · مجسماتي';
@@ -107,13 +108,13 @@
           const bits = homeBits(); tl.to(bits, { autoAlpha: 0, duration: .35, stagger: { amount: .2 }, ease: OUT }, 0);
           // The new page opens out of the picture that was clicked.
           const r = rect?.width ? rect : new DOMRect(innerWidth * .4, innerHeight * .3, innerWidth * .2, innerHeight * .4), px = n => Math.max(0, n).toFixed(0) + 'px';
-          tl.fromTo(lab, { clipPath: `inset(${px(r.top)} ${px(innerWidth - r.right)} ${px(innerHeight - r.bottom)} ${px(r.left)} round 3px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: .95, ease: IN }, 0);
+          tl.fromTo(lab, { clipPath: `inset(${px(r.top - headTall())} ${px(innerWidth - r.right)} ${px(innerHeight - r.bottom)} ${px(r.left)} round 3px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: .95, ease: IN }, 0);
           Object.assign(at, { start: .55, title: .75, name: .85 }); room.append(page);
           tl.add(theStage().show(v.list, v.index, v.mode, { rise: true, instant: quick }), .2);
           done = () => { gsap.set(bits, { clearProps: 'opacity,visibility' }); lab.classList.remove('over'); gsap.set(lab, { clearProps: 'clipPath' }); home.hidden = true; jump(0); };
         } else {
           room.append(page);
-          if (y) { Object.assign(holder.style, { position: 'fixed' }); tl.fromTo(holder, { y: -y }, { y: 0, duration: .8, ease: IN }, 0); }
+          if (y) { Object.assign(holder.style, { position: 'fixed', top: headTall() + 'px' }); tl.fromTo(holder, { y: -y }, { y: 0, duration: .8, ease: IN }, 0); }
           tl.add(theStage().show(v.list, v.index, v.mode, { instant: quick }), 0);
           done = () => { old.remove(); gsap.set(holder, { clearProps: 'all' }); jump(0); };
         }
@@ -121,13 +122,13 @@
         if (page.querySelector('.figure-more')) tl.from(page.querySelector('.figure-more'), { autoAlpha: 0, duration: .5 }, at.start + .4);
       } else {
         page = null; home.hidden = false; lab.classList.add('over'); old.style.marginTop = -y + 'px'; gsap.set(holder, { y: -y });
-        const to = location.hash.length > 1 && location.hash !== '#home' && document.getElementById(location.hash.slice(1)); jump(to ? to.getBoundingClientRect().top + scrollY - 60 : homeY);
+        const to = location.hash.length > 1 && location.hash !== '#home' && document.getElementById(location.hash.slice(1)); jump(to ? to.getBoundingClientRect().top + scrollY - headTall() : homeY);
         const bits = homeBits();
         tl.add(stage.leave(), .05).fromTo(lab, { clipPath: 'inset(0px 0px 0% 0px)' }, { clipPath: 'inset(0px 0px 100% 0px)', duration: .8, ease: IN }, .3)
           .fromTo(bits, { autoAlpha: 0 }, { autoAlpha: 1, duration: .7, stagger: { amount: .35 }, ease: IN }, .55);
         done = () => { old.remove(); gsap.set(bits, { clearProps: 'opacity,visibility' }); gsap.set([holder, lab], { clearProps: 'all' }); lab.classList.remove('over'); lab.hidden = true; stage.sleep(); };
       }
-      document.body.classList.toggle('in-lab', !!v);
+      document.body.classList.toggle('in-lab', !!v); moved?.();
       tl.eventCallback('onComplete', () => {
         running = null; done(); page?.classList.remove('incoming'); arrive(v);
         if (page) page.focus({ preventScroll: true }); else home.querySelector(`a[href="#/${was.kind}/${encodeURIComponent(was.id)}"]:not([tabindex="-1"])`)?.focus({ preventScroll: true, focusVisible: false });

@@ -52,7 +52,7 @@
   async function pictureFor(f) {
     const all = await find(f.from ? `${f.name} - ${f.from}`.replace(' - ', ' ') : f.name), more = all.length ? [] : await find(f.name);
     const d = [...all, ...more].find(x => x.picture && Match.character(f, x) && (f.from ? x.from : true));
-    return d ? { ...await picture(d.picture).catch(() => null), from: f.from || d.from, kind: f.kind || d.kind } : null;
+    return d ? { ...await picture(d.picture).catch(e => { if (e instanceof TypeError) throw e; return null; }), from: f.from || d.from, kind: f.kind || d.kind } : null;
   }
   window.Lookup = { find, picture, shrink, pictureFor, arabic };
 })();

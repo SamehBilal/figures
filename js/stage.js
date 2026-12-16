@@ -7,13 +7,13 @@
   // A white disc with a bevelled edge and a drawn grid.
   function platform() {
     const g = new T.Group(), c = document.createElement('canvas'); c.width = c.height = 1024;
-    const x = c.getContext('2d'); x.fillStyle = '#f7f9fa'; x.fillRect(0, 0, 1024, 1024); x.strokeStyle = '#d3d9df'; x.lineWidth = 1.6; x.translate(512, 512);
+    const x = c.getContext('2d'); x.fillStyle = '#f8f6f1'; x.fillRect(0, 0, 1024, 1024); x.strokeStyle = '#d9d5cb'; x.lineWidth = 1.6; x.translate(512, 512);
     for (let i = 0; i < 24; i++) { x.rotate(Math.PI / 12); x.beginPath(); x.moveTo(120, 0); x.lineTo(505, 0); x.stroke(); }
     for (const r of [120, 250, 380, 500]) { x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke(); }
-    x.fillStyle = '#a1abb5'; for (let i = 0; i < 120; i++) { x.rotate(Math.PI / 60); x.fillRect(486, -1, i % 5 ? 7 : 14, 2); }
+    x.fillStyle = '#aaa498'; for (let i = 0; i < 120; i++) { x.rotate(Math.PI / 60); x.fillRect(486, -1, i % 5 ? 7 : 14, 2); }
     const tex = new T.CanvasTexture(c); tex.encoding = T.sRGBEncoding; tex.anisotropy = 8;
     const edge = [[RD - .03, 0], [RD + .02, -.03], [RD + .035, -.08], [RD + .035, -.42], [RD, -.48], [0, -.48]].map(p => new T.Vector2(...p));
-    const side = new T.Mesh(new T.LatheGeometry(edge, 160), new T.MeshStandardMaterial({ color: lin('#e3e8ec'), roughness: .5, envMapIntensity: .7, side: T.DoubleSide }));
+    const side = new T.Mesh(new T.LatheGeometry(edge, 160), new T.MeshStandardMaterial({ color: lin('#e6e2d9'), roughness: .5, envMapIntensity: .7, side: T.DoubleSide }));
     const lid = new T.Mesh(new T.CircleGeometry(RD - .02, 160).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: tex, roughness: .62, envMapIntensity: .55 }));
     lid.receiveShadow = side.receiveShadow = true; g.add(side, lid); return g;
   }
@@ -29,7 +29,7 @@
       s.moveTo(-a + r, 0); s.lineTo(a - r, 0); s.quadraticCurveTo(a, 0, a, r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b); s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, r); s.quadraticCurveTo(-a, 0, -a + r, 0);
       const clear = o => new T.MeshStandardMaterial({ color: lin('#f6fafc'), roughness: .08, transparent: true, opacity: o });
       const slab = new T.Mesh(new T.ExtrudeGeometry(s, { depth: .035, bevelEnabled: true, bevelSize: .008, bevelThickness: .008, bevelSegments: 2 }), clear(.62)); slab.position.set(0, .07, -.02);
-      const m = new T.MeshStandardMaterial({ map: t, roughness: .35, envMapIntensity: .3, transparent: true, alphaTest: .04 }); m.userData.paint = new T.Color(1, 1, 1); m.userData.grey = lin('#93a0ac');
+      const m = new T.MeshStandardMaterial({ map: t, roughness: .35, envMapIntensity: .3, transparent: true, alphaTest: .04 }); m.userData.paint = new T.Color(1, 1, 1); m.userData.grey = lin('#a09a8e');
       const face = new T.Mesh(new T.PlaneGeometry(w, h), m), back = new T.Mesh(new T.PlaneGeometry(w, h), m); face.position.set(0, .12 + h / 2, .032); back.position.set(0, .12 + h / 2, -.034); back.rotation.y = Math.PI;
       const base = new T.Mesh(new T.CylinderGeometry(.55, .57, .07, 60), clear(.75)); base.scale.z = .62; base.position.y = .035; slab.castShadow = base.castShadow = true;
       g.add(slab, face, back, base); g.userData.mats = new Set([m]); g.userData.t = -1; done();
@@ -44,7 +44,7 @@
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputEncoding = T.sRGBEncoding; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     holder.append(renderer.domElement);
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 100), rig = new T.Group(), disc = new T.Group(); scene.add(rig); rig.add(disc); disc.add(platform());
-    scene.fog = new T.Fog(new T.Color('#f3f5f6'), 10, 22); scene.environment = Sculpt.studio(renderer);
+    scene.fog = new T.Fog(new T.Color('#EDEBE6'), 10, 22); scene.environment = Sculpt.studio(renderer);
     const key = Sculpt.lights(scene, 5.2); key.position.set(-4, 8, 8); key.shadow.mapSize.set(2048, 2048);
     const soft = Sculpt.shade(13, 13, .28); soft.position.y = -.5; rig.add(soft);
 
@@ -54,9 +54,9 @@
     const stepA = () => Math.PI * 2 / S, at = () => Math.round(-v.turn / stepA());
     function views(m) {
       const w = holder.clientWidth, h = holder.clientHeight, narrow = w < 900, tan = Math.tan(15 * Math.PI / 180), asp = w / h;
-      if (m === 'one') { const z = Math.max(6.3, 1.15 / tan / asp / (narrow ? 1 : .42) + .4); return { cy: 1.75, cz: R + z, ly: narrow ? .8 : .9, lz: R, ox: narrow ? 0 : w * .235, oy: narrow ? -h * .11 : 0, near: z + .2, far: z + 3.9, y: 0, dim: .84 }; }
+      if (m === 'one') { const z = Math.max(6.3, 1.15 / tan / asp / (narrow ? 1 : .42) + .4); return { cy: 1.75, cz: R + z, ly: narrow ? .8 : .9, lz: R, ox: narrow ? 0 : w * .235, oy: narrow ? -h * .04 : 0, near: z + .2, far: z + 3.9, y: 0, dim: .84 }; }
       const z = Math.max(12.6, (narrow ? 2.5 : 4.9) / tan / asp);
-      return { cy: z * .3, cz: z, ly: .35, lz: 0, ox: 0, oy: h * (narrow ? .06 : .075), near: z - 1.6, far: z + 8, y: 0, dim: 0 };
+      return { cy: z * .3, cz: z, ly: .35, lz: 0, ox: 0, oy: h * (narrow ? h < 620 ? .175 : .06 : h < 760 ? .13 : .075), near: z - 1.6, far: z + 8, y: 0, dim: 0 };
     }
     const id = f => f.id + f.updated;
     function place(q) {

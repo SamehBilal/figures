@@ -1,14 +1,178 @@
 {
+  "id": "./index.html",
   "name": "Mogassamaty · مجسماتي",
   "short_name": "مجسماتي",
-  "description": "The figures I have, want and am waiting for.",
+  "description": "Every figure I have, want and am waiting for. Search them, plan what to buy and keep it all with you, with or without internet.",
+  "lang": "en",
+  "dir": "auto",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#efefed",
-  "theme_color": "#efefed",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#EDEBE6",
+  "theme_color": "#EDEBE6",
+  "categories": [
+    "entertainment",
+    "lifestyle",
+    "shopping"
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
   "icons": [
-    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "assets/icons/mogassamaty-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/mogassamaty-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icons/mogassamaty-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/mogassamaty-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Do I have it? / هل عندي؟",
+      "short_name": "Search",
+      "url": "./index.html?do=search",
+      "icons": [
+        {
+          "src": "assets/icons/mogassamaty-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Add figures / أضف مجسمات",
+      "short_name": "Add figures",
+      "url": "./index.html?do=quick",
+      "icons": [
+        {
+          "src": "assets/icons/mogassamaty-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Shopping list / قائمة الشراء",
+      "short_name": "Shopping",
+      "url": "./index.html?do=shopping",
+      "icons": [
+        {
+          "src": "assets/icons/mogassamaty-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    },
+    "enctype": "application/x-www-form-urlencoded"
+  },
+  "file_handlers": [
+    {
+      "action": "./index.html",
+      "accept": {
+        "application/json": [
+          ".json"
+        ]
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "assets/screenshots/phone-wanted.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "The figures I want most"
+    },
+    {
+      "src": "assets/screenshots/phone-lists.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "My lists"
+    },
+    {
+      "src": "assets/screenshots/phone-figure.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "A figure, all the way around"
+    },
+    {
+      "src": "assets/screenshots/phone-search.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Do I already have it?"
+    },
+    {
+      "src": "assets/screenshots/phone-world.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Everyone from one world"
+    },
+    {
+      "src": "assets/screenshots/wide-wanted.jpg",
+      "sizes": "1920x1200",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "The figures I want most"
+    },
+    {
+      "src": "assets/screenshots/wide-lists.jpg",
+      "sizes": "1920x1200",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Figures to buy"
+    },
+    {
+      "src": "assets/screenshots/wide-figure.jpg",
+      "sizes": "1920x1200",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "A figure, all the way around"
+    },
+    {
+      "src": "assets/screenshots/wide-worlds.jpg",
+      "sizes": "1920x1200",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Worlds I love"
+    }
   ]
 }
