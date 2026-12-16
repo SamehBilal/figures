@@ -5,7 +5,43 @@
   const apple = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
   // Off on localhost so edits show at once; ?sw turns it on there.
   const able = 'serviceWorker' in navigator && (location.protocol === 'https:' || new URLSearchParams(location.search).has('sw'));
-  let state = able ? 'wait' : 'none', offer = null;
+  // ---------- The catalogue’s pictures, saved ahead of time ----------
+  const ART = 'my-figures-art-1';            // the same name as in sw.js
+  let state = able ? 'wait' : 'none', done = 0, all = 0;
+  async function saveAll(asked) {
+    if (state === 'busy' || !able) return;
+    const list = (await (await fetch('assets/offline.json')).json()).map(f => new URL(f, document.baseURI).pathname);
+    const art = await caches.open(ART), kept = new Set((await art.keys()).map(r => new URL(r.url).pathname));
+    const left = list.filter(f => !kept.has(f));
+    all = list.length; done = all - left.length;
+    if (!left.length) state = 'ready';
+    else if (navigator.connection?.saveData && !asked) state = 'ask';       // the phone is set to save data
+    else {
+      state = 'busy'; show();
+      let failed = 0;
+      // The header tells sw.js to leave the saving to this page.
+      const worker = async () => {
+        while (left.length && failed < 5) {
+          const f = left.shift();
+          try {
+            const r = await fetch(f, { headers: { 'x-keep': '1' }, priority: 'low' });
+            if (r.status !== 200) throw new Error(r.status);
+            await art.put(f, r); done++; failed = 0;
+          } catch { failed++; }
+          show();
+        }
+      };
+      await Promise.all([1, 2, 3, 4, 5, 6].map(worker));
+      state = done === all ? 'ready' : 'part';
+    }
+    // Pictures that were taken out don’t need to stay.
+    const want = new Set(list);
+    if (state === 'ready') for (const f of kept) if (!want.has(f)) await art.delete(f);
+    show();
+  }
+  // One tab at a time.
+  const save = asked => (navigator.locks ? navigator.locks.request('my-figures-save', { ifAvailable: true }, l => l && saveAll(asked)) : saveAll(asked)).catch(() => { state = 'part'; show(); });
+
 
   function show() {
     const here = installed();
@@ -13,11 +49,14 @@
     document.querySelectorAll('[data-install]').forEach(b => { b.hidden = here; });
     if (!$('appBox').open) return;
     $('app-h').textContent = here ? 'Mogassamaty app' : 'Install Mogassamaty';
-    $('appShots').hidden = here; $('appGo').hidden = here || !offer; $('appHow').hidden = here || !!offer; $('appSave').hidden = state !== 'part';
-    $('appState').textContent = { none: 'Offline saving works on the published site.', wait: 'Saving the app for offline…', part: 'The app couldn’t be saved for offline yet. Check your connection.', ready: 'Saved on this device. Everything opens without internet.' }[state];
+    $('appShots').hidden = here; $('appGo').hidden = here || !offer; $('appHow').hidden = here || !!offer;
+    $('appBar').max = all || 1; $('appBar').value = done; $('appBar').hidden = state !== 'busy'; $('appSave').hidden = !['ask', 'part'].includes(state);
+    $('appState').textContent = { none: 'Offline saving works on the published site.', wait: 'Getting ready to save the app for offline…', ask: 'Your phone is set to save data, so the pictures haven’t been downloaded yet (about 35 MB).',
+      busy: `Saving pictures for offline: ${done.toLocaleString('en')} of ${all.toLocaleString('en')}`, part: `${done.toLocaleString('en')} of ${all.toLocaleString('en')} pictures saved. The rest download when you’re online.`, ready: 'Saved on this device. Everything opens without internet.' }[state];
   }
 
   // ---------- Install ----------
+  let offer = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; show(); });
   addEventListener('appinstalled', () => { offer = null; $('appBox').close(); toast('Mogassamaty is installed. Open it from your home screen or apps.'); });
   function open() {
@@ -32,6 +71,7 @@
   $('appShots').addEventListener('error', e => { e.target.closest('figure').remove(); }, true);
   $('appMenu').onclick = () => { $('menu').hidePopover(); open(); };
   document.querySelectorAll('[data-install]').forEach(b => { b.onclick = open; });
+  $('appSave').onclick = () => save(true);
   $('appGo').onclick = async () => { const o = offer; offer = null; await o.prompt(); await o.userChoice; show(); };   // an offer works once
   show();
 
@@ -46,7 +86,7 @@
       return openForm({ name, own: 'no', buy: true, links: url ? [{ name: '', url }] : [] }, true);
     }
     const what = p.get('do');
-    if (what === 'search') $('q').focus(); else if (what === 'quick' || what === 'shopping') act(what);
+    if (what === 'search') $('q').focus(); else if (what === 'quick' || what === 'shopping' || what === 'reports') act(what);
   }
   const first = location.href;
   let fresh = true;
@@ -64,20 +104,14 @@
     const sw = navigator.serviceWorker, had = !!sw.controller;
     // A saved copy opens at once; when a newer one has arrived, say so.
     sw.addEventListener('controllerchange', () => { if (had) toast('A newer version of this page is ready.', () => location.reload(), 'Refresh'); });
-    if (had) state = 'ready';
-    const save = () => { if (state !== 'ready') state = 'wait'; show(); return sw.register('sw.js').then(reg => {
-      // If saving the files fails, the new worker is thrown away.
-      const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'redundant' && !reg.active) { state = 'part'; show(); } });
-      sw.ready.then(() => { state = 'ready'; show(); });
-      return reg;
-    }, () => { if (state !== 'ready') state = 'part'; show(); }); };
-    const start = () => setTimeout(async () => {
-      const reg = await save(); let asked = Date.now();
+    const start = () => setTimeout(() => sw.register('sw.js').then(reg => {
+      let asked = Date.now();
       // An installed app can stay open for days, so it looks for a newer version when it is shown again.
-      document.addEventListener('visibilitychange', () => { if (reg && !document.hidden && Date.now() - asked > 36e5) { asked = Date.now(); reg.update().catch(() => {}); } });
-    }, 1500);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - asked > 36e5) { asked = Date.now(); reg.update().catch(() => {}); } });
+      return sw.ready;
+    }).then(() => save()).catch(() => {}), 1500);
     if (document.readyState === 'complete') start(); else addEventListener('load', start);
-    $('appSave').onclick = save; addEventListener('online', () => { if (state === 'part') save(); });
+    addEventListener('online', () => { if (state === 'part') save(); });
   }
   let told = false;
   addEventListener('offline', () => { if (!told) toast('You’re offline. Your figures, search and changes all still work.'); told = true; });

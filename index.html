@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/lab.css">
+<link rel="stylesheet" href="css/reports.css">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
@@ -39,13 +40,13 @@
   </div>
   <div id="menu" popover>
     <button data-act="shopping">Shopping list</button>
+    <button data-act="sort" id="sortMenu" hidden></button>
+    <button data-act="reports">Reports and charts</button>
     <button data-act="bulk">Add a list of figures</button>
     <button data-act="pictures" id="pictures">Find missing pictures</button>
     <button id="appMenu">Install the app</button>
     <button data-act="backup">Save a backup file</button>
     <button data-act="restore">Restore from a backup</button>
-    <button data-act="samples" id="addSamples" hidden>Show sample figures</button>
-    <button data-act="clear-samples" id="clearSamples" hidden>Remove sample figures</button>
     <p id="backupNote"></p>
   </div>
   <nav class="tabs" id="tabs" aria-label="Sections"></nav>
@@ -67,7 +68,8 @@
   </section>
 
   <section id="lists" class="lists" aria-labelledby="h-lists">
-    <div class="sec-head"><h2 class="sec-h" id="h-lists">Want to buy</h2><p class="lbl" id="listAr" lang="ar">أريد شراءها</p></div>
+    <div class="sec-head"><h2 class="sec-h" id="h-lists">Want to buy</h2><p class="lbl" id="listAr" lang="ar">أريد شراءها</p><button class="btn rp-go" data-act="reports">Reports / <span lang="ar" class="ar">تقارير</span></button></div>
+    <button class="sort-note" data-act="sort" id="sortNote" hidden></button>
     <p class="list-note" id="listNote"></p>
     <div class="mi-slider" id="slider">
       <div class="mi-stage"></div>
@@ -93,6 +95,7 @@
       <div class="acts foot-acts">
         <button class="btn solid" data-act="quick">Add figures / <span lang="ar" class="ar">أضف مجسمات</span></button>
         <button class="btn" data-act="shopping">Shopping list / <span lang="ar" class="ar">قائمة الشراء</span></button>
+        <button class="btn" data-act="reports">Reports / <span lang="ar" class="ar">تقارير</span></button>
         <button class="btn" data-act="backup">Save a backup / <span lang="ar" class="ar">نسخة احتياطية</span></button>
         <button class="btn" data-install>Install the app / <span lang="ar" class="ar">ثبّت التطبيق</span></button>
         <a class="btn" href="#top">Back to top / <span lang="ar" class="ar">إلى الأعلى</span> ↑</a>
@@ -140,8 +143,9 @@
         <label><input type="radio" name="own" value="ordered"><span>It’s ordered</span></label>
         <label><input type="radio" name="own" value="yes"><span>I have it</span></label>
         <label><input type="radio" name="own" value="gone"><span>I had it, it’s gone</span></label>
+        <label><input type="radio" name="own" value="ask"><span>Not marked yet</span></label>
       </fieldset>
-      <div class="checks" data-when="no gone"><label><input type="checkbox" name="buy"> Want to buy</label></div>
+      <div class="checks" data-when="no gone ask"><label><input type="checkbox" name="buy"> Want to buy</label></div>
       <div class="checks" data-when="yes">
         <label><input type="checkbox" name="original"> It’s a copy, I need the original</label>
         <label><input type="checkbox" name="broken"> It’s broken or missing parts</label>
@@ -180,10 +184,6 @@
         <button type="button" class="btn small" id="linkAdd">Add another link</button>
       </fieldset>
 
-      <details id="standIn"><summary>Stand-in figure</summary>
-        <p class="hint">Shown until you add a picture.</p>
-        <div class="stand-in"><label>Pose<select name="pose"></select></label><label>Main<input type="color" name="c0"></label><label>Clothes<input type="color" name="c1"></label><label>Accent<input type="color" name="c2"></label></div>
-      </details>
       <details id="moreFields"><summary>More details</summary>
         <div class="grid">
           <label>Version<input name="version" dir="auto" placeholder="Gear 5, anniversary…"></label>
@@ -255,13 +255,37 @@
   </div>
 </dialog>
 
+<dialog id="marker" class="sheet" aria-labelledby="sort-h">
+  <div class="sheet-in">
+    <header><h2 id="sort-h">Which ones do you have?</h2><button type="button" class="x" data-close aria-label="Close"></button></header>
+    <div class="sheet-body sort-body">
+      <div class="sort-top"><label>Show<select id="sortPick"></select></label><label>Find<input id="sortFind" type="search" dir="auto" autocomplete="off" placeholder="Pikachu, سبايدرمان…"></label><button type="button" class="btn" id="sortAll"></button><button type="button" class="btn" id="sortNo"></button></div>
+      <ul class="sort-list" id="sortList"></ul>
+    </div>
+    <footer><span id="sortLeft" role="status"></span><span class="grow"></span><button type="button" class="btn solid" data-close>Done</button></footer>
+  </div>
+</dialog>
+
+<dialog id="reports" class="sheet rp" aria-labelledby="rp-h">
+  <div class="sheet-in">
+    <header><h2 id="rp-h">Reports <span lang="ar" class="ar">تقارير</span></h2><button type="button" class="x" data-close aria-label="Close"></button></header>
+    <div class="sheet-body rp-body" id="rpBody"></div>
+  </div>
+</dialog>
+<dialog id="rpList" class="sheet rp-list" aria-labelledby="rpl-h">
+  <div class="sheet-in">
+    <header><h2 id="rpl-h"></h2><button type="button" class="x" data-close aria-label="Close"></button></header>
+    <div class="sheet-body"><ul id="rpRows"></ul></div>
+  </div>
+</dialog>
+
 <dialog id="appBox" class="sheet" aria-labelledby="app-h">
   <div class="sheet-in">
     <header><h2 id="app-h">Install Mogassamaty</h2><button type="button" class="x" data-close aria-label="Close"></button></header>
     <div class="sheet-body">
       <div class="app-shots" id="appShots" tabindex="0" role="group" aria-label="Screenshots"></div>
       <ol class="app-how" id="appHow"></ol>
-      <div class="app-state"><p id="appState" role="status"></p><button type="button" class="btn small" id="appSave" hidden>Try again</button></div>
+      <div class="app-state"><p id="appState" role="status"></p><progress id="appBar" hidden></progress><button type="button" class="btn small" id="appSave" hidden>Try again</button></div>
       <p class="hint">Without internet you can open, search, add, edit, move and back up figures, print the shopping list, and add your own pictures. Character suggestions come from a built-in list. Only finding pictures online and opening store links need a connection.</p>
     </div>
     <footer><span class="grow"></span><button type="button" class="btn" data-close>Close</button><button type="button" class="btn solid" id="appGo" hidden>Install / <span lang="ar" class="ar">ثبّت</span></button></footer>
@@ -277,17 +301,18 @@
 <script src="assets/vendor/gsap/CustomEase.min.js"></script>
 <script src="js/match.js"></script>
 <script src="js/store.js"></script>
+<script src="js/catalog.js"></script>
 <script src="js/known.js"></script>
 <script src="js/lookup.js"></script>
-<script src="js/sculpt.js"></script>
+<script src="js/studio.js"></script>
 <script src="js/picture.js"></script>
 <script src="js/wheel.js"></script>
 <script src="js/slider.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/pages.js"></script>
-<script src="js/samples.js"></script>
 <script src="js/splash.js"></script>
 <script src="js/app.js"></script>
+<script src="js/reports.js"></script>
 <script src="js/pwa.js"></script>
 </body>
 </html>

@@ -75,7 +75,7 @@
 
     function make(v) {
       const el = document.createElement('div'); el.className = `page ${v.kind}`; el.tabIndex = -1; el.innerHTML = v.html; splitAll(el);
-      if (!theStage().ok) el.insertAdjacentHTML('afterbegin', v.still); Sculpt.fill(el); return el;
+      if (!theStage().ok) el.insertAdjacentHTML('afterbegin', v.still); return el;
     }
     // What can be seen of the home page right now, in reading order.
     const homeBits = () => all(home, '.w-title, .w-quote, .w-count, .w-cards, .w-hint, .sec-head, .list-note, .mi-row > li, .mi-slider nav, .box, .foot-figures, .foot-in').filter(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width; });
@@ -149,7 +149,7 @@
         const v = build(now.kind, now.id, view?.index);
         if (!v) { location.hash = '#home'; return; }
         const f = document.activeElement?.dataset || {}, box = document.createElement('div'); box.innerHTML = v.html; splitAll(box); page.replaceChildren(...box.childNodes);
-        if (!stage.ok) page.insertAdjacentHTML('afterbegin', v.still); Sculpt.fill(page); view = v;
+        if (!stage.ok) page.insertAdjacentHTML('afterbegin', v.still); view = v;
         if (!stage.refresh(v.list)) stage.show(v.list, v.index, v.mode, { instant: true });
         if (f.act) page.querySelector(`[data-act="${f.act}"]${f.k ? `[data-k="${f.k}"]` : ''}${f.v ? `[data-v="${f.v}"]` : ''}`)?.focus({ preventScroll: true });
       },

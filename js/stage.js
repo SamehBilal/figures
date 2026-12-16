@@ -1,5 +1,5 @@
 // The turntable behind the figure and world pages, after the specimen platform in "Amber: parallel page transitions" by isma:
-// bare resin figures stand round a white disc, and the one at the front is painted as it arrives.
+// figures stand round a white disc as grey acrylic stands, and the one at the front gets its colours as it arrives.
 (function () {
   const T = window.THREE, R = 3.1, MAX = 8, RD = 4.35;
   const lin = c => new T.Color(c).convertSRGBToLinear(), mod = (n, m) => ((n % m) + m) % m;
@@ -18,7 +18,7 @@
     lid.receiveShadow = side.receiveShadow = true; g.add(side, lid); return g;
   }
 
-  // A real picture stands up as an acrylic stand.
+  // A picture stands up as an acrylic stand.
   function standee(f, g, done) {
     const im = new Image();
     im.onload = () => {
@@ -34,19 +34,23 @@
       const base = new T.Mesh(new T.CylinderGeometry(.55, .57, .07, 60), clear(.75)); base.scale.z = .62; base.position.y = .035; slab.castShadow = base.castShadow = true;
       g.add(slab, face, back, base); g.userData.mats = new Set([m]); g.userData.t = -1; done();
     };
-    im.src = f.picture;
+    im.src = Pic.src(f);
   }
 
   window.Stage = function (holder, { onFront, onOpen }) {
     const calm = matchMedia('(prefers-reduced-motion: reduce)'), none = () => gsap.timeline();
     let renderer;
-    try { renderer = new T.WebGLRenderer({ antialias: true, alpha: true }); } catch { return { ok: false, show: none, leave: none, refresh: () => true, step() {}, to() {}, sleep() {}, wake() {} }; }
+    // Without 3D (or opened straight from the disk, where a browser keeps picture files out of 3D) the page shows the flat picture, and the arrows still work.
+    try { if (location.protocol === 'file:') throw 0; renderer = new T.WebGLRenderer({ antialias: true, alpha: true }); } catch {
+      let n = 1, i = 0; const to = k => { i = mod(k, n); onFront(i); };
+      return { ok: false, show(list, k) { n = list.length; i = k; return none(); }, leave: none, refresh: () => true, step: d => to(i + d), to, sleep() {}, wake() {} };
+    }
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputEncoding = T.sRGBEncoding; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     holder.append(renderer.domElement);
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 100), rig = new T.Group(), disc = new T.Group(); scene.add(rig); rig.add(disc); disc.add(platform());
-    scene.fog = new T.Fog(new T.Color('#EDEBE6'), 10, 22); scene.environment = Sculpt.studio(renderer);
-    const key = Sculpt.lights(scene, 5.2); key.position.set(-4, 8, 8); key.shadow.mapSize.set(2048, 2048);
-    const soft = Sculpt.shade(13, 13, .28); soft.position.y = -.5; rig.add(soft);
+    scene.fog = new T.Fog(new T.Color('#EDEBE6'), 10, 22); scene.environment = Studio.studio(renderer);
+    const key = Studio.lights(scene, 5.2); key.position.set(-4, 8, 8); key.shadow.mapSize.set(2048, 2048);
+    const soft = Studio.shade(13, 13, .28); soft.position.y = -.5; rig.add(soft);
 
     // list: the figures. Place q on the endless ring holds list[q mod length] and stands in slot q mod S.
     let list = [], slots = [], S = 1, p = 0, mode = 'ring', awake = false, raf = 0, front = NaN, drag = null, moved = 0, lean = 0, spin = 0, spinTo = 0, vel = 0, snap, todo = [];
@@ -62,14 +66,14 @@
     function place(q) {
       const s = mod(q, S), f = list[mod(q, list.length)], had = slots[s];
       if (!f || had?.userData.key === id(f)) return;
-      if (had) { disc.remove(had); Sculpt.free(had); }
-      const g = f.picture ? new T.Group() : Sculpt.build(f), a = s * stepA();
+      if (had) { disc.remove(had); Studio.free(had); }
+      const g = new T.Group(), a = s * stepA();
       Object.assign(g.userData, { key: id(f), s, t: -1, face: a }); g.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); g.rotation.y = a;
-      slots[s] = g; disc.add(g); if (f.picture) standee(f, g, wake);
+      slots[s] = g; disc.add(g); standee(f, g, wake);
     }
     // The front figure is made at once, the rest one per frame.
     function stock(c) { place(c); todo = []; for (let i = 1; i <= Math.floor(S / 2); i++) { todo.push(c + i); if (i * 2 !== S) todo.push(c - i); } wake(); }
-    const clear = () => { slots.forEach(g => { if (g) { disc.remove(g); Sculpt.free(g); } }); slots = []; };
+    const clear = () => { slots.forEach(g => { if (g) { disc.remove(g); Studio.free(g); } }); slots = []; };
     function size() { const w = holder.clientWidth, h = holder.clientHeight; if (!w || !h) return; renderer.setSize(w, h); cam.aspect = w / h; if (!gsap.isTweening(v)) Object.assign(v, views(mode)); wake(); }
     function frame() {
       raf = 0;
@@ -84,7 +88,7 @@
         if (Math.abs(want - t) < .004) t = want; else on = true;
         if (t !== u.t || v.dim !== u.dim) {
           // On a figure's own page the others are only ghosts, so they don't get in the way of the words.
-          const o = 1 - v.dim * (1 - t); u.t = t; u.dim = v.dim; Sculpt.tone(g, t);
+          const o = 1 - v.dim * (1 - t); u.t = t; u.dim = v.dim; Studio.tone(g, t);
           g.traverse(m => { if (!m.material) return; const k = m.material; k.userData.full ??= k.opacity; k.userData.glass ??= k.transparent; k.opacity = k.userData.full * o; k.transparent = k.userData.glass || o < .999; m.castShadow = o > .5 && (m.userData.cast ??= m.castShadow); });
         }
         g.rotation.y = u.face + (u.s === F ? spin * t : 0);

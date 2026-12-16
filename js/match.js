@@ -10,10 +10,16 @@
       .replace(/['’`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   }
 
+  // Thousands of names are compared at every key press, so their words are kept.
+  const kept = new Map();
   function tokens(s) {
+    if (!kept.has(s)) { if (kept.size > 20000) kept.clear(); kept.set(s, cutUp(s)); }
+    return kept.get(s);
+  }
+  function cutUp(s) {
     const all = norm(s).split(' ').filter(Boolean).map(t => (t.length > 4 && t.startsWith('ال') ? t.slice(2) : t));
-    const kept = all.filter(t => !STOP.has(t));
-    return kept.length ? kept : all;
+    const words = all.filter(t => !STOP.has(t));
+    return words.length ? words : all;
   }
 
   function distance(a, b, max) {
@@ -65,6 +71,9 @@
     return sum / qs.length + (nn === nq ? 1 : nn.startsWith(nq) ? 0.3 : 0);
   }
 
+  // Arabic names are written as one word or two: سبايدرمان, سبايدر مان.
+  const joined = s => s.includes(' ') ? `${s} ${s.replace(/ /g, '')}` : s;
+
   const NEAR = 0.5;
   function search(figures, query) {
     return figures.map(figure => ({ figure, score: score(figure, query) })).filter((r, i, all) => r.score > 0 && (r.score >= NEAR || !all.some(x => x.score >= NEAR)))
@@ -96,6 +105,6 @@
     return { name, from, line };
   }
 
-  const api = { parseLine, norm, tokens, code, NEAR, score, search, same, character };
+  const api = { parseLine, norm, joined, tokens, code, NEAR, score, search, same, character };
   if (typeof module !== 'undefined') module.exports = api; else root.Match = api;
 })(this);

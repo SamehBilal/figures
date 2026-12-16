@@ -9,7 +9,7 @@
     const row = p => {
       const u = document.createElement('ul'); u.className = 'mi-row';
       u.innerHTML = p.items.length ? p.items.map((f, i) => `<li style="--i:${i};--j:${p.items.length - 1 - i}">${card(f)}</li>`).join('') : `<li class="mi-none">${empty()}</li>`;
-      Sculpt.fill(u); return u;
+      return u;
     };
     function cut() {
       const n = per(); pages = [];
@@ -18,7 +18,7 @@
     function mark() {
       const p = pages[at], of = pages.filter(x => x.key === p.key).length;
       nav.innerHTML = groups.map(g => `<button class="${g.key === p.key ? 'mi-selected' : ''}" data-g="${g.key}" aria-pressed="${g.key === p.key}">${g.label}</button>`).join('');
-      nav.hidden = !groups.some(g => g.items.length);
+      nav.hidden = !groups.some(g => g.items.length); nav.classList.toggle('many', groups.length > 8);
       root.querySelector('.mi-page').textContent = of > 1 ? `${p.n + 1} / ${of}` : '';
       prev.disabled = at === 0; next.disabled = at === pages.length - 1; prev.hidden = next.hidden = pages.length < 2;
     }

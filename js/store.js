@@ -2,15 +2,14 @@
 (function () {
   const TEXT = ['name', 'from', 'maker', 'line', 'version', 'scale', 'size', 'release', 'barcode', 'place', 'shop', 'price', 'paid', 'wantEdition', 'notes', 'tint'];
   const PICK = {
-    own: ['no', 'ordered', 'yes', 'gone'],
+    own: ['no', 'ordered', 'yes', 'gone', 'ask'],      // ask: from the catalogue, not marked yet
     kind: ['', 'anime', 'movie', 'series', 'game', 'comic'],
     level: ['', 'now', 'must', 'soon', 'maybe'],
     state: ['', 'display', 'sealed', 'boxed'],
     currency: ['EGP', 'USD', 'EUR', 'JPY', 'SAR', 'AED'],
-    pose: ['', 'swordsman', 'ninja', 'pirate', 'wizard', 'hero', 'knight', 'trooper', 'samurai', 'idol', 'robot', 'kaiju', 'creature'],
   };
   const BOOL = ['buy', 'top', 'original', 'broken', 'letgo', 'sample'];
-  const PICTURE = /^data:image\/(webp|jpeg|png);base64,[\w+/=]+$/;
+  const PICTURE = /^data:image\/(webp|jpeg|png);base64,[\w+/=]+$|^assets\/figures\/(pokemon|marvel)\/[a-z\d-]+\.webp$/;
 
   // A store link: web addresses only, so a backup file can't slip in anything that runs.
   function link(raw) {
@@ -33,12 +32,12 @@
     for (const k in PICK) f[k] = PICK[k].includes(raw[k]) ? raw[k] : PICK[k][0];
     for (const k of BOOL) f[k] = raw[k] === true;
     f.links = (Array.isArray(raw.links) ? raw.links : []).map(link).filter(Boolean).slice(0, 20);
-    f.paint = Array.isArray(raw.paint) && raw.paint.length === 3 && raw.paint.every(c => /^#[0-9a-f]{6}$/i.test(c)) ? raw.paint.slice() : [];
     f.release = /^\d{4}(-(0[1-9]|1[0-2]))?$/.test(f.release) ? f.release : '';
     f.tint = /^#[0-9a-f]{6}$/i.test(f.tint) ? f.tint : '';
     f.picture = PICTURE.test(raw.picture) ? raw.picture : '';
     f.added = Number(raw.added) || Date.now();
     f.updated = Number(raw.updated) || Date.now();
+    if (f.own === 'ask' && (f.buy || f.top)) f.own = 'no';
     // A figure can't be both here and gone: drop whatever doesn't apply.
     if (f.own !== 'yes') { f.original = f.broken = f.letgo = false; f.state = ''; }
     if (f.own === 'yes' || f.own === 'ordered') f.buy = false;

@@ -16,7 +16,7 @@
         const f = list.length ? list[i % list.length] : null, x0 = i * fw + 14, g = x.createLinearGradient(0, 62, 0, H - 62);
         g.addColorStop(0, '#f4ecdd'); g.addColorStop(1, f ? Pic.tone(f) : '#8d8a84'); x.fillStyle = g; round(x0, 60, fw - 28, H - 120, 10); x.fill();
         const im = f && shots.get(f.id);
-        if (im?.naturalWidth) { x.save(); round(x0, 60, fw - 28, H - 120, 10); x.clip(); const w = fw * .84, h = w * im.naturalHeight / im.naturalWidth; x.drawImage(im, x0 + (fw - 28 - w) / 2, 66, w, h); x.restore(); }
+        if (im?.naturalWidth) { x.save(); round(x0, 60, fw - 28, H - 120, 10); x.clip(); const W1 = fw - 28, H1 = H - 120, a = im.naturalHeight / im.naturalWidth, cut = Pic.cut(f), w = cut ? Math.min(W1 * .9, H1 * .94 / a) : W1, h = w * a; x.drawImage(im, x0 + (W1 - w) / 2, 60 + (cut ? (H1 - h) / 2 : Math.min(0, (H1 - h) * .2)), w, h); x.restore(); }
         x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000';
         for (let j = 0; j < 8; j++) for (const y of [16, H - 44]) { round(i * fw + (j + .5) * fw / 8 - 11, y, 22, 28, 6); x.fill(); }
         x.globalCompositeOperation = 'source-over';
@@ -64,8 +64,8 @@
       renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputEncoding = T.sRGBEncoding; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
       $('.w-canvas').append(renderer.domElement);
-      scene = new T.Scene(); scene.environment = Sculpt.studio(renderer); cam = new T.PerspectiveCamera(32, 1, .1, 100); cam.position.z = 18;
-      const key = Sculpt.lights(scene, 6); key.position.set(-5.5, 9.5, 8.5); key.shadow.camera.far = 40; film = reel(scene, renderer);
+      scene = new T.Scene(); scene.environment = Studio.studio(renderer); cam = new T.PerspectiveCamera(32, 1, .1, 100); cam.position.z = 18;
+      const key = Studio.lights(scene, 6); key.position.set(-5.5, 9.5, 8.5); key.shadow.camera.far = 40; film = reel(scene, renderer);
     } catch (e) { console.warn('No 3D here, so the hero shows only its cards.', e); renderer = null; }
 
     const loops = () => list.length >= 5, mod = (n, m) => ((n % m) + m) % m, limit = n => loops() ? n : Math.max(0, Math.min(list.length - 1, n));
@@ -159,14 +159,16 @@
 
     return { turn, set(next) {
       const keep = list[shown]?.id; list = next; shown = -1;
-      stage.innerHTML = list.map(f => `<a class="w-card" href="#/figure/${f.id}" draggable="false"><span class="w-pic">${Pic.html(f)}</span><span class="w-cap"><b dir="auto">${Pic.esc(f.name)}</b><em dir="auto">${Pic.esc(f.from || f.line || 'Figure')}</em></span></a>`).join('');
+      stage.innerHTML = list.map(f => `<a class="w-card" href="#/figure/${f.id}" draggable="false"><span class="w-pic">${Pic.html(f).replace(' loading="lazy"', '')}</span><span class="w-cap"><b dir="auto">${Pic.esc(f.name)}</b><em dir="auto">${Pic.esc(f.from || f.line || 'Figure')}</em></span></a>`).join('');
       cards = [...stage.children];
       const i = list.findIndex(f => f.id === keep); at = to = limit(i >= 0 ? i : list.length > 3 ? 1 : 0);
       stage.querySelectorAll('img').forEach((im, n) => {
         const note = () => { if (!im.naturalWidth) return; shots.set(list[n].id, im); clearTimeout(inked); inked = setTimeout(() => { film?.strip.draw(list); wake(); }, 120); };
+        // Opened straight from the disk, a browser doesn't let picture files be printed on the film.
+        if (location.protocol === 'file:' && !im.src.startsWith('data:')) return;
         im.addEventListener('load', note); if (im.complete) note();
       });
-      film?.strip.draw(list); Sculpt.fill(stage); size(); wake();
+      film?.strip.draw(list); size(); wake();
     } };
   };
 })();

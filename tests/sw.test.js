@@ -2,7 +2,10 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), root = path.join(__dirname, '..');
 const file = path.join(root, 'sw.js'), read = f => fs.readFileSync(path.join(root, f), 'utf8'), text = read('sw.js').replace(/\r\n/g, '\n');
 const walk = d => fs.readdirSync(path.join(root, d), { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1).flatMap(x => x.isDirectory() ? walk(d + '/' + x.name) : d + '/' + x.name);
-const files = ['index.html', 'manifest.webmanifest', ...['css', 'js', 'assets'].flatMap(walk).filter(f => /\.(css|js|woff2|webp|png|jpg|svg)$/.test(f) && !f.startsWith('assets/screenshots/'))];
+// The catalogue's pictures are saved apart, so a new version doesn't download them again.
+const all = walk('assets/figures').filter(f => f.endsWith('.webp')), art = JSON.stringify(all, null, 1) + '\n';
+if (process.argv.includes('--stamp')) fs.writeFileSync(path.join(root, 'assets/offline.json'), art);
+const files = ['index.html', 'manifest.webmanifest', 'assets/offline.json', ...['css', 'js', 'assets'].flatMap(walk).filter(f => /\.(css|js|woff2|webp|png|jpg|svg)$/.test(f) && !/^assets\/(screenshots|figures)\//.test(f))];
 const full = text.replace(/FILES = \[[^\]]*\]/, `FILES = [\n${files.map(f => `  '${f}',\n`).join('')}]`), h = crypto.createHash('sha256');
 // Line endings differ between computers, so they don't count.
 for (const f of files) h.update(/\.(woff2|webp|png|jpg)$/.test(f) ? fs.readFileSync(path.join(root, f)) : read(f).replace(/\r\n/g, '\n'));
@@ -12,6 +15,7 @@ if (process.argv.includes('--stamp')) { fs.writeFileSync(file, full.replace(/VER
 else {
   const test = require('node:test'), assert = require('node:assert');
   test('the offline copy holds every file', () => assert.equal(text, full));
+  test('assets/offline.json lists every picture of the catalogue', () => assert.equal(read('assets/offline.json').replace(/\r\n/g, '\n'), art));
   test('sw.js version matches its files', () => assert.equal(text.match(/VERSION = '(\w*)'/)[1], want));
   test('the manifest points at real files', () => {
     const m = JSON.parse(read('manifest.webmanifest'));
