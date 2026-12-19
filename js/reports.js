@@ -61,7 +61,7 @@
     const every = App.figures(), mine = every.filter(have), list = every.filter(SCOPES.find(s => s[0] === scope)[2]), way = every.filter(is.ordered), buying = every.filter(is.buy), price = f => amount(f.price);
     picks = [];
     const worlds = group(list, f => f.from), owned = new Set(mine.map(f => catOf(f)?.id).filter(Boolean)), listed = new Map(); every.forEach(f => { const c = catOf(f); if (c && (!listed.has(c.id) || have(f))) listed.set(c.id, f); });
-    const sets = k => Catalog.GROUPS.filter(g => g[1].startsWith(k)).map(([id, en]) => { const all = Catalog.list.filter(x => x.group === id); return { label: en.slice(k.length + 2).replace(/^./, c => c.toUpperCase()), figures: all.map(x => listed.get(x.id)).filter(Boolean), n: all.length, done: all.filter(x => owned.has(x.id)).length }; });
+    const sets = k => Catalog.GROUPS.filter(g => k ? g[1].startsWith(k) : !g[1].includes(':')).map(([id, en]) => { const all = Catalog.list.filter(x => x.group === id); return { label: en.slice(k ? k.length + 2 : 0).replace(/^./, c => c.toUpperCase()), figures: all.map(x => listed.get(x.id)).filter(Boolean), n: all.length, done: all.filter(x => owned.has(x.id)).length }; });
     const inSet = Catalog.list.filter(x => owned.has(x.id)).length, most = money(buying, price)[0]?.[0], spent = money(mine, price), cost = money(buying, price), owed = money(way, rest), say = m => m.map(([c, n]) => cash(Math.round(n), c)).join(' + ');
     const marked = every.filter(f => !unmarked(f)).length, share = every.length ? mine.length / every.length * 100 : 0;
     const out = whole({ en: 'Where everything stands', ar: 'حال المجموعة', of: 'List', wide: true, rows: [['I have', 'rk1', have], ['On the way', 'rk2', is.ordered], ['To buy', 'rk3', is.buy]].map(([label, c, t]) => ({ label, cls: c, figures: every.filter(t) })).concat([{ label: 'Not mine', cls: 'rk4', figures: every.filter(f => !have(f) && !is.ordered(f) && !is.buy(f) && !unmarked(f)) }, { label: 'Not marked yet', cls: 'rk5', figures: every.filter(unmarked) }]) });
@@ -70,6 +70,7 @@
     const added = months(-11), due = months(0);
     const cards = [
       bars({ en: 'Pokémon, region by region', ar: 'بوكيمون حسب المنطقة', of: 'Region', split: ['I have', 'Missing'], full: true, rows: sets('Pokémon') }),
+      bars({ en: 'Anime, series by series', ar: 'الأنمي حسب السلسلة', of: 'Series', split: ['I have', 'Missing'], full: true, rows: sets('') }),
       bars({ en: 'Marvel', ar: 'مارفل', of: 'Side', split: ['I have', 'Missing'], full: true, rows: sets('Marvel') }),
       bars({ en: 'Worlds with the most figures', ar: 'أكثر العوالم مجسمات', of: 'World', rows: top(worlds, 10, 'worlds') }),
       bars({ en: 'Kinds', ar: 'الأنواع', of: 'Kind', rows: group(list, f => KIND[f.kind] || 'Other') }),

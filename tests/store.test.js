@@ -10,5 +10,5 @@ test('a figure from a backup file is made safe', () => {
 });
 test('a figure survives being saved and read back', () => { const f = S.clean({ name: 'Rei', from: 'Evangelion', price: '3,200', release: '2027-03' }); assert.deepEqual(S.clean(JSON.parse(JSON.stringify(f))), f); });
 test('a catalogue figure keeps its picture, and wanting it marks it', () => {
-  const f = S.clean({ id: 'poke-0025', name: 'Pikachu', own: 'ask', picture: 'assets/figures/pokemon/0025.webp' }); assert.equal(f.own, 'ask'); assert.ok(f.picture); assert.equal(S.clean({ ...f, buy: true }).own, 'no'); assert.equal(S.clean({ ...f, picture: 'assets/figures/../x.webp' }).picture, '');
+  const f = S.clean({ id: 'poke-0025', name: 'Pikachu', own: 'ask', picture: 'assets/figures/pokemon/0025.webp' }); assert.equal(f.own, 'ask'); assert.ok(f.picture); assert.ok(S.clean({ id: 'anime-x', name: 'Levi', picture: 'assets/figures/real/anime-x.webp' }).picture); assert.equal(S.clean({ ...f, buy: true }).own, 'no'); assert.equal(S.clean({ ...f, picture: 'assets/figures/../x.webp' }).picture, '');
 });

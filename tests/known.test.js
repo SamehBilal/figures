@@ -13,5 +13,5 @@ test('the catalogue has every Pokémon and the Marvel roster, each once', () => 
   assert.equal(K.find('سبايدرمان')[0].known.name, 'Spider-Man'); assert.equal(C.list.find(x => x.id === 'poke-0025').name, 'Pikachu'); assert.equal(C.list.find(x => x.id === 'poke-1025').name, 'Pecharunt');
 });
 test('every picture of the catalogue is there, and none is left over', () => {
-  const want = C.list.map(x => x.picture).filter(Boolean).sort(), have = ['pokemon', 'marvel'].flatMap(d => fs.readdirSync(path.join(__dirname, '../assets/figures', d)).map(f => `assets/figures/${d}/${f}`)).sort(); assert.deepEqual(have, want);
+  const want = C.list.map(x => x.picture).filter(Boolean).sort(), have = ['pokemon', 'marvel', 'real'].flatMap(d => fs.readdirSync(path.join(__dirname, '../assets/figures', d)).map(f => `assets/figures/${d}/${f}`)).sort(); assert.deepEqual(have, want);
 });

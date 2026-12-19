@@ -9,7 +9,7 @@
     currency: ['EGP', 'USD', 'EUR', 'JPY', 'SAR', 'AED'],
   };
   const BOOL = ['buy', 'top', 'original', 'broken', 'letgo', 'sample'];
-  const PICTURE = /^data:image\/(webp|jpeg|png);base64,[\w+/=]+$|^assets\/figures\/(pokemon|marvel)\/[a-z\d-]+\.webp$/;
+  const PICTURE = /^data:image\/(webp|jpeg|png);base64,[\w+/=]+$|^assets\/figures\/(pokemon|marvel|real)\/[a-z\d-]+\.webp$/;
 
   // A store link: web addresses only, so a backup file can't slip in anything that runs.
   function link(raw) {

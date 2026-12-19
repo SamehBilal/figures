@@ -1,7 +1,7 @@
 // The saved copy of the app opens first, so it doesn't wait for the connection, and it works offline.
 // Everything the app uses is in this list, except the install screenshots and the catalogue's pictures (see ART).
 // VERSION is a fingerprint of these files. After changing, adding or removing any of them run: node tests/sw.test.js --stamp
-const VERSION = '326cdd2308';
+const VERSION = 'f87974929d';
 const NAME = 'my-figures-' + VERSION;
 // The pictures of the catalogue are kept from one version to the next. js/pwa.js saves all those in assets/offline.json ahead of time. Raise the number if one changes but keeps its file name.
 const ART = 'my-figures-art-1';
@@ -15,6 +15,7 @@ const FILES = [
   'css/reports.css',
   'js/app.js',
   'js/catalog.js',
+  'js/i18n.js',
   'js/known.js',
   'js/lookup.js',
   'js/match.js',
@@ -22,6 +23,7 @@ const FILES = [
   'js/picture.js',
   'js/pwa.js',
   'js/reports.js',
+  'js/results.js',
   'js/slider.js',
   'js/splash.js',
   'js/stage.js',

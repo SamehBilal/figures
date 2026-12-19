@@ -64,6 +64,8 @@ const MARKED = `const now = Date.now(), set = (own, more, names) => names.split(
       const { data } = await send('Page.captureScreenshot', file.endsWith('.png') ? { format: 'png' } : { format: 'jpeg', quality: 84 });
       fs.writeFileSync(file, Buffer.from(data, 'base64')); console.log(path.basename(file), w * sharp + 'x' + h * sharp, Math.round(fs.statSync(file).size / 1024) + ' KB');
     }
+    // UI=ar or UI=en: the site's language for the pictures.
+    if (process.env.UI) { await open(base); await run(`localStorage.setItem('ui-lang', '${process.env.UI}')`); }
     if (!one || process.env.MARKED) { await open(base); await run(MARKED); await wait(3000); }
     if (one) { const [url, file, w, h, code] = one; await shot(path.resolve(file), +w, +h, 1, /^\w+:/.test(url) ? url : base + url, code); }
     else { fs.mkdirSync(out, { recursive: true }); for (const [name, w, h, sharp, hash, code] of SHOTS) await shot(path.join(out, name + '.jpg'), w, h, sharp, base + '?look' + hash, code); }

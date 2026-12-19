@@ -5,9 +5,12 @@ It is the sister of [books](https://github.com/SamehBilal/books), and shares its
 
 Open `index.html` in a browser. There is nothing to install.
 
-It comes with a catalogue: every Pokémon (1,025) and over 400 Marvel heroes and villains, each with a picture. They start as **not marked yet**,
+It comes with a catalogue: every Pokémon (1,025), over 400 Marvel heroes and villains, and 137 anime characters from 21 series (Attack on Titan, Solo Leveling, Demon Slayer, Bleach, Jujutsu Kaisen, Naruto and more), each with a picture.
+The anime characters, and the few Pokémon and Marvel ones Good Smile Company makes, show a photo of a real figure (mostly Pop Up Parade, figma and Nendoroid) with a link to it and its price in yen. The rest show a picture of the character. They start as **not marked yet**,
 and don't count as yours until you say so. Press **Which ones do you have?** above the lists and choose **Have it**, **Want it** or **No**. You can pick one region or side at a time,
 search by name in English (and Arabic for the best known), and answer for a whole group at once. Search results have the same three buttons.
+
+Press Enter in the search box, or **All results, by category**, for a full page of every match, counted by list, world, kind, maker, line and scale. Press a bar to see only those figures.
 
 ## Sections
 | Section | What goes there | Design from the `templates` repo |
@@ -34,6 +37,9 @@ Adding someone from the catalogue who isn't marked yet marks them, instead of ad
 ## Buying
 Each figure to buy has a level: **Now now**, **Must have**, **Soon** or **Maybe**. Orders show their release month and what is still to pay, and turn red when late.
 **Store links** open the figure in each shop. **More > Shopping list** adds up what is owed on orders and what is left to buy, shop by shop, and prints.
+
+## Site language
+**More > Site language** shows the site in Arabic (right to left), in English, or in both side by side as before. It changes the site's own words only, never the figures' names.
 
 ## Reports
 **Reports** shows how many you have, want and are waiting for, how complete each Pokémon region and side of Marvel is, makers, scales, money, and new figures month by month.
@@ -63,11 +69,11 @@ The names you look up are sent to anilist.co and wikipedia.org. That happens as 
 
 ## Code
 - `js/app.js`: lists, forms and actions. `js/pages.js`: the move between pages. `js/stage.js`: the turntable. `js/wheel.js`: the reel. `js/slider.js`: the lists' slider.
-- `js/catalog.js`: the Pokémon and Marvel catalogue; raise its VERSION after adding names. `js/reports.js`: the reports. `js/studio.js`: light and shadows for the 3D parts. `js/picture.js`: how a figure looks in a list. `js/lookup.js`: AniList and Wikipedia. `js/store.js`: saving. `js/match.js`: search and duplicates. `js/known.js`: the built-in characters. `js/pwa.js` and `sw.js`: the app and its offline copy. `js/splash.js`: the opening logo.
+- `js/catalog.js`: the Pokémon, Marvel and anime catalogue, and the real figures (REAL); raise its VERSION after adding names, and browsers that have it get the new ones and the new photos. `js/results.js`: the search results page. `js/i18n.js`: the site language. `js/reports.js`: the reports. `js/studio.js`: light and shadows for the 3D parts. `js/picture.js`: how a figure looks in a list. `js/lookup.js`: AniList and Wikipedia. `js/store.js`: saving. `js/match.js`: search and duplicates. `js/known.js`: the built-in characters. `js/pwa.js` and `sw.js`: the app and its offline copy. `js/splash.js`: the opening logo.
 - `css/app.css`: page and forms. `css/home.css`: the home page. `css/lab.css`: figure and world pages. `css/reports.css`: the reports.
 - Tests: `node --test`
 - Libraries: three.js and GSAP. Fonts: Amiri and Noto Kufi Arabic (Open Font License).
 
 The Codrops designs may be used and built upon, but not republished as they are.
 
-Pokémon names and pictures come from PokeAPI (Pokémon HOME renders, © Nintendo, Creatures Inc., GAME FREAK inc.). Marvel names and pictures come from akabab/superhero-api and Wikipedia (© Marvel). They are here for personal use.
+Photos of real figures come from Good Smile Company (goodsmile.com, © their makers and licensors). Pokémon names and pictures come from PokeAPI (Pokémon HOME renders, © Nintendo, Creatures Inc., GAME FREAK inc.). Marvel names and pictures come from akabab/superhero-api and Wikipedia (© Marvel). They are here for personal use.

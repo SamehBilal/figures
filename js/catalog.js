@@ -3,7 +3,7 @@
 // Pokémon data and pictures: PokeAPI (Pokémon HOME renders, © Nintendo, Creatures, GAME FREAK). Marvel: akabab/superhero-api and Wikipedia (© Marvel).
 // After adding names raise VERSION, so browsers that have the list get the new ones.
 (function () {
-  const VERSION = 1;
+  const VERSION = 2;
   const GROUPS = [
     ['kanto', 'Pokémon: Kanto', 'بوكيمون: كانتو'],
     ['johto', 'Pokémon: Johto', 'بوكيمون: جوتو'],
@@ -15,6 +15,8 @@
     ['galar', 'Pokémon: Galar', 'بوكيمون: غالار'],
     ['paldea', 'Pokémon: Paldea', 'بوكيمون: بالديا'],
     ['heroes', 'Marvel: heroes', 'مارفل: أبطال'], ['villains', 'Marvel: villains', 'مارفل: أشرار'], ['others', 'Marvel: in between', 'مارفل: بين بين'],
+    // anime groups
+    ['naruto', "Naruto", "ناروتو"], ['attack-on-titan', "Attack on Titan", "هجوم العمالقة"], ['demon-slayer', "Demon Slayer", "قاتل الشياطين"], ['jujutsu-kaisen', "Jujutsu Kaisen", "جوجوتسو كايسن"], ['solo-leveling', "Solo Leveling", "سولو ليفلنغ"], ['bleach', "Bleach", "بليتش"], ['my-hero-academia', "My Hero Academia", "أكاديمية بطلي"], ['hunter-x-hunter', "Hunter x Hunter", "القناص"], ['chainsaw-man', "Chainsaw Man", "رجل المنشار"], ['spy-x-family', "Spy x Family", "عائلة الجاسوس"], ['one-punch-man', "One Punch Man", "ون بنش مان"], ['death-note', "Death Note", "مذكرة الموت"], ['tokyo-ghoul', "Tokyo Ghoul", "طوكيو غول"], ['jojo', "JoJo's Bizarre Adventure", "مغامرات جوجو العجيبة"], ['evangelion', "Neon Genesis Evangelion", "ايفانجيليون"], ['frieren', "Frieren: Beyond Journey's End", "فريرين"], ['berserk', "Berserk", "بيرسيرك"], ['blue-lock', "Blue Lock", "بلو لوك"], ['dandadan', "Dandadan", "داندادان"], ['haikyu', "Haikyu!!", "هايكيو"], ['fullmetal', "Fullmetal Alchemist: Brotherhood", "الخيميائي الفولاذي"],
   ];
   // The first Pokédex number of each region.
   const FIRST = { kanto: 1, johto: 152, hoenn: 252, sinnoh: 387, unova: 494, kalos: 650, alola: 722, galar: 810, paldea: 906 };
@@ -38,12 +40,194 @@
   const FAVOURITES = ['Spider-Man', 'Pikachu', 'Iron Man', 'Charizard', 'Wolverine', 'Lucario', 'Venom', 'Gengar', 'Captain America', 'Rayquaza', 'Deadpool', 'Greninja', 'Thor', 'Mewtwo', 'Doctor Doom', 'Umbreon', 'Miles Morales', 'Eevee', 'Black Panther', 'Snorlax', 'Magneto', 'Lugia', 'Groot', 'Zekrom', 'Mimikyu', 'Corviknight', 'Koraidon', 'Galactus'];
   const ARABIC = {"Pikachu": "بيكاتشو", "Charizard": "تشاريزارد", "Bulbasaur": "بولباسور", "Squirtle": "سكويرتل", "Charmander": "تشارماندر", "Eevee": "ايفي", "Mewtwo": "ميوتو", "Mew": "ميو", "Gengar": "غينغار", "Snorlax": "سنورلاكس", "Lucario": "لوكاريو", "Spider-Man": "سبايدرمان", "Miles Morales": "مايلز موراليس", "Venom": "فينوم", "Green Goblin": "غرين غوبلن", "Doctor Octopus": "دكتور اوكتوبوس", "Spider-Gwen": "سبايدر غوين", "Carnage": "كارنج", "Mysterio": "ميستيريو", "Iron Man": "آيرون مان", "Captain America": "كابتن امريكا", "Thor": "ثور", "Hulk": "هالك", "Black Widow": "بلاك ويدو", "Hawkeye": "هوك آي", "Doctor Strange": "دكتور سترينج", "Black Panther": "بلاك بانثر", "Thanos": "ثانوس", "Loki": "لوكي", "Scarlet Witch": "سكارليت ويتش", "Vision": "فيجن", "Deadpool": "ديدبول", "Groot": "غروت", "Rocket Raccoon": "روكيت", "Star-Lord": "ستار لورد", "Moon Knight": "مون نايت", "Daredevil": "ديرديفل", "Punisher": "بانيشر", "Ghost Rider": "غوست رايدر", "Doctor Doom": "دكتور دوم", "Winter Soldier": "جندي الشتاء", "Ant-Man": "انت مان", "Captain Marvel": "كابتن مارفل", "Ultron": "الترون", "Wolverine": "وولفرين", "Magneto": "ماغنيتو", "Cyclops": "سايكلوبس", "Storm": "ستورم", "Professor X": "البروفيسور اكس", "Jean Grey": "جين غراي", "Rogue": "روغ", "Gambit": "غامبيت", "Nightcrawler": "نايت كرولر", "Mystique": "ميستيك", "Venusaur": "فينوسور", "Ivysaur": "ايفيسور", "Charmeleon": "شارميليون", "Wartortle": "وارتورتل", "Butterfree": "بترفري", "Pidgeot": "بيدجيوت", "Pidgey": "بيدجي", "Raichu": "رايتشو", "Pichu": "بيتشو", "Clefairy": "كليفيري", "Ninetales": "ناينتيلز", "Vulpix": "فولبيكس", "Zubat": "زوبات", "Oddish": "أوديش", "Diglett": "ديجليت", "Growlithe": "غرولايث", "Arcanine": "أركانين", "Abra": "أبرا", "Alakazam": "الاكازام", "Machamp": "ماتشامب", "Geodude": "جيودود", "Golem": "غوليم", "Ponyta": "بونيتا", "Rapidash": "رابيداش", "Slowpoke": "سلوبوك", "Haunter": "هونتر", "Gastly": "غاستلي", "Onix": "أونيكس", "Cubone": "كيوبون", "Koffing": "كوفينغ", "Chansey": "تشانسي", "Scyther": "سايثر", "Magikarp": "ماجيكارب", "Lapras": "لابراس", "Ditto": "ديتو", "Vaporeon": "فابوريون", "Jolteon": "جولتيون", "Flareon": "فلاريون", "Articuno": "أرتيكونو", "Zapdos": "زابدوس", "Moltres": "مولتريس", "Dragonair": "دراغونير", "Dratini": "دراتيني", "Chikorita": "تشيكوريتا", "Cyndaquil": "سينداكويل", "Totodile": "توتودايل", "Espeon": "إسبيون", "Togepi": "توغيبي", "Tyranitar": "تايرانيتار", "Ho-Oh": "هو أوه", "Celebi": "سيليبي", "Treecko": "تريكو", "Torchic": "تورشيك", "Mudkip": "مدكيب", "Blaziken": "بلازيكن", "Gardevoir": "غاردفوار", "Salamence": "سالامنس", "Metagross": "ميتاغروس", "Kyogre": "كايوغر", "Groudon": "غراودون", "Jirachi": "جيراتشي", "Deoxys": "ديوكسيس", "Piplup": "بيبلوب", "Chimchar": "تشيمشار", "Turtwig": "تورتويغ", "Infernape": "انفرنيب", "Dialga": "ديالغا", "Palkia": "بالكيا", "Giratina": "جيراتينا", "Darkrai": "داركراي", "Arceus": "أركيوس", "Leafeon": "ليفيون", "Glaceon": "غلاسيون", "Sylveon": "سيلفيون", "Snivy": "سنايفي", "Tepig": "تيبيغ", "Oshawott": "أوشاوات", "Zoroark": "زوروارك", "Reshiram": "ريشيرام", "Zekrom": "زيكروم", "Froakie": "فروكي", "Fennekin": "فينيكن", "Xerneas": "زيرنياس", "Yveltal": "إيفيلتال", "Rowlet": "راوليت", "Litten": "ليتن", "Popplio": "بوبليو", "Mimikyu": "ميميكيو", "Solgaleo": "سولغاليو", "Lunala": "لونالا", "Grookey": "غروكي", "Scorbunny": "سكوربوني", "Sobble": "سوبل", "Corviknight": "كورفينايت", "Zacian": "زاسيان", "Sprigatito": "سبريغاتيتو", "Fuecoco": "فويكوكو", "Quaxly": "كواكسلي", "Koraidon": "كورايدون", "Miraidon": "ميرايدون", "Beast": "بيست", "Iceman": "ايس مان", "Colossus": "كولوسس", "Cable": "كيبل", "Sabretooth": "سابرتوث", "Juggernaut": "جاغرنوت", "Apocalypse": "أبوكاليبس", "Elektra": "إليكترا", "Kingpin": "كينغبين", "Bullseye": "بولزاي", "Luke Cage": "لوك كيج", "Jessica Jones": "جيسيكا جونز", "Iron Fist": "ايرون فيست", "Blade": "بليد", "Silver Surfer": "سيلفر سيرفر", "Galactus": "غالاكتوس", "Thing": "ذا ثينغ", "Human Torch": "الشعلة البشرية", "Invisible Woman": "المرأة الخفية", "Mister Fantastic": "مستر فانتاستيك", "Lizard": "ليزارد", "Sandman": "ساندمان", "Rhino": "راينو", "Electro": "إلكترو", "Vulture": "فولتشر", "Falcon": "فالكون", "War Machine": "وور ماشين", "Wasp": "واسب", "Quicksilver": "كويك سيلفر", "Nick Fury": "نيك فيوري", "Gamora": "غامورا", "Nebula": "نيبولا", "Mantis": "مانتيس", "Red Skull": "رد سكل", "Hela": "هيلا", "Odin": "أودين", "Namor": "نامور", "She-Hulk": "شي هالك", "Abomination": "أبومينيشن", "M.O.D.O.K.": "مودوك", "Adam Warlock": "آدم وارلوك", "Shang-Chi": "شانغ تشي", "Scorpion": "سكوربيون", "Dormammu": "دورمامو", "Kang the Conqueror": "كانغ الفاتح", "Sentinel": "سنتينل"};
 
+  // ---- anime start
+  // Anime series: key, name, Arabic name, characters (name=Arabic). Each one has a real figure below.
+  const ANIME = [
+    ["naruto", "Naruto", "ناروتو", "Naruto Uzumaki=ناروتو,Sasuke Uchiha=ساسكي,Sakura Haruno=ساكورا,Kakashi Hatake=كاكاشي,Itachi Uchiha=ايتاتشي,Madara Uchiha=مادارا,Gaara=غارا,Jiraiya=جيرايا,Minato Namikaze=ميناتو,Rock Lee=روك لي,Obito Uchiha=اوبيتو,Shikamaru Nara=شيكامارو,Tsunade=تسونادي,Orochimaru=اوروتشيمارو,Deidara=ديدارا,Neji Hyuga=نيجي"],
+    ["attack-on-titan", "Attack on Titan", "هجوم العمالقة", "Eren Yeager=ايرين,Mikasa Ackerman=ميكاسا,Armin Arlert=ارمين,Levi Ackerman=ليفاي,Erwin Smith=ايروين,Hange Zoe=هانجي,Annie Leonhart=آني,Reiner Braun=راينر,Colossal Titan=العملاق الضخم,Zeke Yeager=زيك,Jean Kirstein=جان"],
+    ["demon-slayer", "Demon Slayer", "قاتل الشياطين", "Tanjiro Kamado=تانجيرو,Nezuko Kamado=نيزوكو,Zenitsu Agatsuma=زينيتسو,Inosuke Hashibira=اينوسكي,Rengoku Kyojuro=رينغوكو,Giyu Tomioka=غيو,Shinobu Kocho=شينوبو,Tengen Uzui=تينغن,Muichiro Tokito=مويتشيرو,Mitsuri Kanroji=ميتسوري,Akaza=اكازا,Gyomei Himejima=غيومي,Sanemi Shinazugawa=سانيمي,Doma=دوما,Kanao Tsuyuri=كاناو,Genya Shinazugawa=غينيا"],
+    ["jujutsu-kaisen", "Jujutsu Kaisen", "جوجوتسو كايسن", "Satoru Gojo=غوجو,Yuji Itadori=ايتادوري,Megumi Fushiguro=ميغومي,Nobara Kugisaki=نوبارا,Ryomen Sukuna=سوكونا,Kento Nanami=نانامي,Suguru Geto=غيتو,Toji Fushiguro=توجي,Yuta Okkotsu=يوتا,Choso=تشوسو,Toge Inumaki=اينوماكي"],
+    ["solo-leveling", "Solo Leveling", "سولو ليفلنغ", "Sung Jinwoo=جين وو"],
+    ["bleach", "Bleach", "بليتش", "Ichigo Kurosaki=ايتشيغو,Toshiro Hitsugaya=هيتسوغايا"],
+    ["my-hero-academia", "My Hero Academia", "أكاديمية بطلي", "Izuku Midoriya=ميدوريا,Katsuki Bakugo=باكوغو,Shoto Todoroki=تودوروكي,All Might=اول مايت,Ochaco Uraraka=اوراراكا,Tomura Shigaraki=شيغاراكي,Dabi=دابي,Endeavor=انديفور,Himiko Toga=توغا,Eijiro Kirishima,Hawks=هوكس,Tsuyu Asui=تسويو"],
+    ["hunter-x-hunter", "Hunter x Hunter", "القناص", "Gon Freecss=غون,Killua Zoldyck=كيلوا,Kurapika=كورابيكا,Leorio Paradinight=ليوريو,Chrollo Lucilfer=كرولو,Meruem=ميرويم,Feitan=فيتان,Netero=نيتيرو,Neferpitou=بيتو"],
+    ["chainsaw-man", "Chainsaw Man", "رجل المنشار", "Denji=دينجي,Chainsaw Man=رجل المنشار,Power=باور,Makima=ماكيما,Aki Hayakawa=اكي,Pochita=بوتشيتا,Reze=ريزي,Kobeni Higashiyama"],
+    ["spy-x-family", "Spy x Family", "عائلة الجاسوس", "Anya Forger=آنيا,Loid Forger=لويد,Yor Forger=يور,Bond Forger=بوند,Damian Desmond=داميان"],
+    ["one-punch-man", "One Punch Man", "ون بنش مان", "Saitama=سايتاما,Genos=جينوس,Tatsumaki=تاتسوماكي,Garou=غارو,Fubuki=فوبوكي,Speed-o'-Sound Sonic=سونيك"],
+    ["death-note", "Death Note", "مذكرة الموت", "Light Yagami=لايت,Ryuk=ريوك,Misa Amane=ميسا"],
+    ["tokyo-ghoul", "Tokyo Ghoul", "طوكيو غول", "Ken Kaneki=كانيكي"],
+    ["jojo", "JoJo's Bizarre Adventure", "مغامرات جوجو العجيبة", "Jotaro Kujo=جوتارو,Giorno Giovanna=جورنو,Joseph Joestar=جوزيف,Josuke Higashikata=جوسكي"],
+    ["evangelion", "Neon Genesis Evangelion", "ايفانجيليون", "Rei Ayanami=راي,Shinji Ikari=شينجي,Kaworu Nagisa=كاورو,Misato Katsuragi=ميساتو"],
+    ["frieren", "Frieren: Beyond Journey's End", "فريرين", "Frieren=فريرين,Fern=فيرن,Stark=ستارك,Himmel=هيميل"],
+    ["berserk", "Berserk", "بيرسيرك", "Guts=غاتس,Griffith=غريفيث,Casca=كاسكا,Skull Knight=الفارس الجمجمة,Femto=فيمتو"],
+    ["blue-lock", "Blue Lock", "بلو لوك", "Yoichi Isagi=ايساغي,Meguru Bachira=باتشيرا,Seishiro Nagi=ناغي,Rin Itoshi=رين ايتوشي"],
+    ["dandadan", "Dandadan", "داندادان", "Okarun=اوكارون,Momo Ayase=مومو,Turbo Granny"],
+    ["haikyu", "Haikyu!!", "هايكيو", "Shoyo Hinata=هيناتا شويو,Tobio Kageyama=كاغياما,Kei Tsukishima=تسوكيشيما,Tetsuro Kuroo=كورو,Kotaro Bokuto=بوكوتو,Kenma Kozume=كينما"],
+    ["fullmetal", "Fullmetal Alchemist: Brotherhood", "الخيميائي الفولاذي", "Edward Elric=ادوارد الريك,Alphonse Elric=الفونس الريك,Roy Mustang=روي موستانغ,Winry Rockbell=وينري,Riza Hawkeye=ريزا,Greed=غريد"],
+  ];
+  // The real figure for a character, from Good Smile Company: line|maker|product number|price|colour. Its photo is assets/figures/real/<id>.webp.
+  const REAL = {
+    "anime-attack-on-titan-annie-leonhart": "Pop Up Parade|Good Smile Company|34763|￥8,800|#f1d2c9",
+    "anime-attack-on-titan-armin-arlert": "Pop Up Parade|Good Smile Company|11992|￥8,800|#722825",
+    "anime-attack-on-titan-colossal-titan": "Nendoroid|Good Smile Company|10661|￥6,100|#c8986f",
+    "anime-attack-on-titan-eren-yeager": "Pop Up Parade|Good Smile Company|12842||#bd895b",
+    "anime-attack-on-titan-erwin-smith": "figma|Max Factory|6358|￥11,880|#161b1a",
+    "anime-attack-on-titan-hange-zoe": "Nendoroid|Good Smile Company|5959|￥6,900|#cca775",
+    "anime-attack-on-titan-jean-kirstein": "Nendoroid|Good Smile Company|11350|￥7,300|#d4b794",
+    "anime-attack-on-titan-levi-ackerman": "Pop Up Parade|Good Smile Company|11847|￥4,800|#b1aeb5",
+    "anime-attack-on-titan-mikasa-ackerman": "|Good Smile Company|2199||#4b2e24",
+    "anime-attack-on-titan-reiner-braun": "Pop Up Parade|Good Smile Company|12843||#b28f68",
+    "anime-attack-on-titan-zeke-yeager": "Pop Up Parade|Good Smile Company|34762|￥8,800|#44332d",
+    "anime-berserk-casca": "figma|Good Smile Company|1939|￥4,278|#171411",
+    "anime-berserk-femto": "Pop Up Parade|Good Smile Company|1142352|￥8,800|#2f2e42",
+    "anime-berserk-griffith": "figma|Good Smile Company|1329|￥3,981|#868895",
+    "anime-berserk-guts": "|Max Factory|2509|￥150,741|#c9c8ce",
+    "anime-berserk-skull-knight": "Pop Up Parade|Max Factory|1138471||#34333a",
+    "anime-bleach-ichigo-kurosaki": "Nendoroid|Good Smile Company|5297|￥4,888|#e3c7ac",
+    "anime-bleach-toshiro-hitsugaya": "Pop Up Parade|Good Smile Company|44813|￥5,500|#1e201a",
+    "anime-blue-lock-meguru-bachira": "Pop Up Parade|ORANGE ROUGE|11838|￥4,800|#31384e",
+    "anime-blue-lock-rin-itoshi": "Nendoroid|ORANGE ROUGE|12930|￥6,800|#d2ae8d",
+    "anime-blue-lock-seishiro-nagi": "Nendoroid|ORANGE ROUGE|11541||#b39688",
+    "anime-blue-lock-yoichi-isagi": "Pop Up Parade|ORANGE ROUGE|11690|￥4,800|#e5d0ba",
+    "anime-chainsaw-man-aki-hayakawa": "Pop Up Parade|Good Smile Company|11503||#989488",
+    "anime-chainsaw-man-chainsaw-man": "Pop Up Parade|Good Smile Company|11152|￥4,800|#262a2d",
+    "anime-chainsaw-man-denji": "Pop Up Parade|Good Smile Company|11151|￥4,800|#dfdcd1",
+    "anime-chainsaw-man-kobeni-higashiyama": "Pop Up Parade|Good Smile Company|11600|￥4,800|#2d2c2f",
+    "anime-chainsaw-man-makima": "Pop Up Parade|Good Smile Company|11502|￥4,800|#232326",
+    "anime-chainsaw-man-pochita": "PLAMAX|Max Factory|12562|￥4,500|#dad4d2",
+    "anime-chainsaw-man-power": "Pop Up Parade|Good Smile Company|11376|￥4,800|#b6b3a4",
+    "anime-chainsaw-man-reze": "|FREEing|1142073|￥33,000|#bfa396",
+    "anime-dandadan-momo-ayase": "Pop Up Parade|Good Smile Company|62124|￥5,500|#718582",
+    "anime-dandadan-okarun": "Pop Up Parade|Good Smile Company|62123|￥5,500|#1d0f11",
+    "anime-dandadan-turbo-granny": "PLAMAX|Good Smile Company|1142258|￥5,500|#ccccd6",
+    "anime-death-note-light-yagami": "Nendoroid|Good Smile Company|6185|￥6,600|#c9aa8f",
+    "anime-death-note-misa-amane": "Nendoroid|Good Smile Company|319|￥3,300|#a9acb5",
+    "anime-death-note-ryuk": "Nendoroid|Good Smile Company|133|￥3,300|#e0e0e2",
+    "anime-demon-slayer-akaza": "figma|FREEing|9777|￥11,000|#501e3c",
+    "anime-demon-slayer-doma": "Nendoroid|Good Smile Company|1140601|￥7,300|#d7bcad",
+    "anime-demon-slayer-genya-shinazugawa": "Nendoroid|Good Smile Company|34679|￥7,200|#cbac90",
+    "anime-demon-slayer-giyu-tomioka": "Pop Up Parade|Good Smile Company|9510|￥3,900|#494f5c",
+    "anime-demon-slayer-gyomei-himejima": "Pop Up Parade|Good Smile Company|12015||#8e321b",
+    "anime-demon-slayer-inosuke-hashibira": "Pop Up Parade|Good Smile Company|8960|￥3,900|#35322d",
+    "anime-demon-slayer-kanao-tsuyuri": "|Phat! Company|8262||#45374d",
+    "anime-demon-slayer-mitsuri-kanroji": "Pop Up Parade|Good Smile Company|9988|￥3,900|#c7c0c0",
+    "anime-demon-slayer-muichiro-tokito": "Pop Up Parade|Good Smile Company|11799|￥4,800|#030f13",
+    "anime-demon-slayer-nezuko-kamado": "Pop Up Parade|Good Smile Company|8470|￥3,900|#a4827d",
+    "anime-demon-slayer-rengoku-kyojuro": "Pop Up Parade|Good Smile Company|9629|￥3,900|#947760",
+    "anime-demon-slayer-sanemi-shinazugawa": "Pop Up Parade|Good Smile Company|10583||#c9af97",
+    "anime-demon-slayer-shinobu-kocho": "Pop Up Parade|Good Smile Company|9507|￥3,900|#ddc1b1",
+    "anime-demon-slayer-tanjiro-kamado": "Pop Up Parade|Good Smile Company|8261|￥3,900|#352626",
+    "anime-demon-slayer-tengen-uzui": "Pop Up Parade|Good Smile Company|10144|￥3,900|#121d22",
+    "anime-demon-slayer-zenitsu-agatsuma": "Pop Up Parade|Good Smile Company|8959|￥3,900|#d9ac8a",
+    "anime-evangelion-kaworu-nagisa": "Nendoroid|Good Smile Company|7664||#8c6c57",
+    "anime-evangelion-misato-katsuragi": "Nendoroid|Good Smile Company|12952|￥6,500|#dbb89a",
+    "anime-evangelion-rei-ayanami": "Pop Up Parade|Good Smile Company|10163|￥4,800|#cfd2d0",
+    "anime-evangelion-shinji-ikari": "Nendoroid|Good Smile Company|6799|￥5,100|#ddc6af",
+    "anime-frieren-fern": "Pop Up Parade|Good Smile Company|56127|￥4,800|#e6d4c9",
+    "anime-frieren-frieren": "Pop Up Parade|Good Smile Company|60707|￥4,800|#dadce4",
+    "anime-frieren-himmel": "Pop Up Parade|Good Smile Company|1137012|￥5,500|#6d6465",
+    "anime-frieren-stark": "Nendoroid|Good Smile Company|57429|￥6,500|#e5c0af",
+    "anime-fullmetal-alphonse-elric": "Pop Up Parade|Good Smile Company|7718|￥6,100|#030a11",
+    "anime-fullmetal-edward-elric": "Pop Up Parade|Good Smile Company|7717|￥3,900|#663d39",
+    "anime-fullmetal-greed": "Pop Up Parade|Good Smile Company|54777|￥5,500|#7b4543",
+    "anime-fullmetal-riza-hawkeye": "Pop Up Parade|Good Smile Company|10168|￥3,900|#1a2f49",
+    "anime-fullmetal-roy-mustang": "Pop Up Parade|Good Smile Company|10169|￥3,900|#c6bec0",
+    "anime-fullmetal-winry-rockbell": "Nendoroid|Good Smile Company|34673|￥6,900|#e2c6b3",
+    "anime-haikyu-kei-tsukishima": "Pop Up Parade|ORANGE ROUGE|11815|￥4,800|#4a4c50",
+    "anime-haikyu-kenma-kozume": "Pop Up Parade|ORANGE ROUGE|10527|￥4,800|#55262b",
+    "anime-haikyu-kotaro-bokuto": "Nendoroid|ORANGE ROUGE|3900|￥4,685|#e7c69c",
+    "anime-haikyu-shoyo-hinata": "Pop Up Parade|ORANGE ROUGE|8817|￥3,900|#382d2c",
+    "anime-haikyu-tetsuro-kuroo": "Pop Up Parade|ORANGE ROUGE|10526|￥4,800|#0b160e",
+    "anime-haikyu-tobio-kageyama": "Pop Up Parade|ORANGE ROUGE|8816|￥3,900|#311d18",
+    "anime-hunter-x-hunter-chrollo-lucilfer": "Pop Up Parade|Good Smile Company|61948|￥4,800|#bc9b7b",
+    "anime-hunter-x-hunter-feitan": "Nendoroid|Good Smile Company|1136493|￥6,600|#e1cec0",
+    "anime-hunter-x-hunter-gon-freecss": "Pop Up Parade|Good Smile Company|1139097|￥8,800|#d08f3c",
+    "anime-hunter-x-hunter-killua-zoldyck": "Pop Up Parade|Good Smile Company|61950|￥8,800|#192554",
+    "anime-hunter-x-hunter-kurapika": "HELLO|Good Smile Company|46322||#fce7d5",
+    "anime-hunter-x-hunter-leorio-paradinight": "Nendoroid|Good Smile Company|12640||#7c4a22",
+    "anime-hunter-x-hunter-meruem": "Pop Up Parade|Good Smile Company|12850||#8ba487",
+    "anime-hunter-x-hunter-neferpitou": "Pop Up Parade|Good Smile Company|12852||#28243a",
+    "anime-hunter-x-hunter-netero": "Pop Up Parade|Good Smile Company|12853||#f0c2a8",
+    "anime-jojo-giorno-giovanna": "Pop Up Parade|Good Smile Company|35072|￥4,800|#bf875f",
+    "anime-jojo-joseph-joestar": "Pop Up Parade|Good Smile Company|35066||#1f1c18",
+    "anime-jojo-josuke-higashikata": "Pop Up Parade|Good Smile Company|35068|￥4,800|#e8c167",
+    "anime-jojo-jotaro-kujo": "Pop Up Parade|Good Smile Company|35062||#50574f",
+    "anime-jujutsu-kaisen-choso": "Nendoroid|Good Smile Company|12832|￥6,500|#2d241e",
+    "anime-jujutsu-kaisen-kento-nanami": "Pop Up Parade|Good Smile Company|9953||#37535d",
+    "anime-jujutsu-kaisen-megumi-fushiguro": "Pop Up Parade|Good Smile Company|9506|￥3,900|#decfad",
+    "anime-jujutsu-kaisen-nobara-kugisaki": "Pop Up Parade|Good Smile Company|9673|￥3,900|#3b3850",
+    "anime-jujutsu-kaisen-ryomen-sukuna": "Pop Up Parade|Good Smile Company|10407|￥4,800|#a8adb0",
+    "anime-jujutsu-kaisen-satoru-gojo": "Pop Up Parade|Good Smile Company|56350|￥5,500|#55555f",
+    "anime-jujutsu-kaisen-suguru-geto": "Pop Up Parade|Good Smile Company|56351|￥5,500|#1e252f",
+    "anime-jujutsu-kaisen-toge-inumaki": "figma|Good Smile Company|12247||#3b3f4d",
+    "anime-jujutsu-kaisen-toji-fushiguro": "Nendoroid|Good Smile Company|12722|￥6,300|#e3c19f",
+    "anime-jujutsu-kaisen-yuji-itadori": "Pop Up Parade|Good Smile Company|8899|￥3,900|#a53938",
+    "anime-jujutsu-kaisen-yuta-okkotsu": "Pop Up Parade|Good Smile Company|11711||#c49876",
+    "anime-my-hero-academia-all-might": "Nendoroid|Good Smile Company|6679|￥5,500|#e1a164",
+    "anime-my-hero-academia-dabi": "Pop Up Parade|Good Smile Company|9717||#c19f7a",
+    "anime-my-hero-academia-eijiro-kirishima": "figma|Max Factory|7099|￥8,250|#cba88e",
+    "anime-my-hero-academia-endeavor": "Nendoroid|Good Smile Company|55075||#f0622b",
+    "anime-my-hero-academia-hawks": "Pop Up Parade|Good Smile Company|11774||#96855c",
+    "anime-my-hero-academia-himiko-toga": "Pop Up Parade|Good Smile Company|9495|￥3,900|#bfb9c0",
+    "anime-my-hero-academia-izuku-midoriya": "Pop Up Parade|Good Smile Company|6926|￥3,900|#b98f8d",
+    "anime-my-hero-academia-katsuki-bakugo": "Pop Up Parade|Good Smile Company|6927|￥3,900|#a99984",
+    "anime-my-hero-academia-ochaco-uraraka": "Pop Up Parade|Good Smile Company|7174|￥3,900|#f8cbaa",
+    "anime-my-hero-academia-shoto-todoroki": "Pop Up Parade|Good Smile Company|8251||#cbc6c7",
+    "anime-my-hero-academia-tomura-shigaraki": "Pop Up Parade|Good Smile Company|9666|￥3,900|#b08251",
+    "anime-my-hero-academia-tsuyu-asui": "Pop Up Parade|Good Smile Company|9597||#0c0d0b",
+    "anime-naruto-deidara": "Nendoroid|Good Smile Company|7838|￥5,800|#d0ab42",
+    "anime-naruto-gaara": "Nendoroid|Good Smile Company|5095|￥4,888|#e7c5aa",
+    "anime-naruto-itachi-uchiha": "Nendoroid|Good Smile Company|4437|￥4,888|#e2b38c",
+    "anime-naruto-jiraiya": "Nendoroid|Good Smile Company|4988||#e2b999",
+    "anime-naruto-kakashi-hatake": "Nendoroid|Good Smile Company|3912|￥4,888|#1c2437",
+    "anime-naruto-madara-uchiha": "Nendoroid|Good Smile Company|12052||#b18e78",
+    "anime-naruto-minato-namikaze": "Nendoroid|Good Smile Company|8105|￥5,700|#cf9f6f",
+    "anime-naruto-naruto-uzumaki": "Pop Up Parade|Good Smile Company|10314|￥3,900|#262930",
+    "anime-naruto-neji-hyuga": "Nendoroid|Good Smile Company|7238|￥5,200|#e1cfbb",
+    "anime-naruto-obito-uchiha": "Nendoroid|Good Smile Company|12164||#dab89f",
+    "anime-naruto-orochimaru": "Nendoroid|Good Smile Company|6656|￥5,000|#d5d1d1",
+    "anime-naruto-rock-lee": "Nendoroid|Good Smile Company|7038|￥5,500|#edd3aa",
+    "anime-naruto-sakura-haruno": "Nendoroid|Good Smile Company|4491|￥4,584|#e4c09c",
+    "anime-naruto-sasuke-uchiha": "Pop Up Parade|Good Smile Company|11154|￥4,800|#d3c3b5",
+    "anime-naruto-shikamaru-nara": "Nendoroid|Good Smile Company|6351|￥5,200|#e1b58e",
+    "anime-naruto-tsunade": "Nendoroid|Good Smile Company|5355|￥4,584|#eed3b4",
+    "anime-one-punch-man-fubuki": "figma|Max Factory|3146|￥6,416|#c3977e",
+    "anime-one-punch-man-garou": "Pop Up Parade|Good Smile Company|6287|￥3,900|#090909",
+    "anime-one-punch-man-genos": "Pop Up Parade|Good Smile Company|6863|￥3,900|#10182d",
+    "anime-one-punch-man-saitama": "Pop Up Parade|Good Smile Company|6045|￥3,972|#d99f3c",
+    "anime-one-punch-man-speed-o-sound-sonic": "Pop Up Parade|Good Smile Company|22789|￥4,800|#6a6972",
+    "anime-one-punch-man-tatsumaki": "Nendoroid|Good Smile Company|3699|￥4,888|#edcaae",
+    "anime-solo-leveling-sung-jinwoo": "Pop Up Parade|Good Smile Company|1137314|￥8,800|#ca9c7b",
+    "anime-spy-x-family-anya-forger": "Pop Up Parade|Good Smile Company|10986|￥3,900|#b78117",
+    "anime-spy-x-family-bond-forger": "Nendoroid|Good Smile Company|36458|￥6,500|#bab4a6",
+    "anime-spy-x-family-damian-desmond": "Nendoroid|Good Smile Company|11678|￥6,100|#dfccbb",
+    "anime-spy-x-family-loid-forger": "Pop Up Parade|Good Smile Company|10987|￥4,800|#d7dbdb",
+    "anime-spy-x-family-yor-forger": "Pop Up Parade|Good Smile Company|11405|￥4,800|#d1b19a",
+    "anime-tokyo-ghoul-ken-kaneki": "Pop Up Parade|Good Smile Company|7338|￥3,900|#5e5e5e",
+    "marvel-black-panther": "DLX|threezero|1140943|￥19,800|#6f6382",
+    "marvel-iron-man": "DLX|threezero|1148241|￥18,700|#f44b55",
+    "marvel-miles-morales": "DLX|threezero|1141756|￥13,500|#3c363e",
+    "marvel-spider-man": "DLX|threezero|1145406|￥17,050|#110e15",
+    "marvel-venom": "DLX|threezero|1146615|￥39,600|#d8cfc5",
+    "poke-0025": "Nendoroid|Good Smile Company|4250|￥5,093|#976a3f",
+    "poke-0150": "Nendoroid|Good Smile Company|4686|￥5,500|#5d564d",
+  };
+  // ---- anime end
+
   let marvels = 0;
   const list = [], slug = s => s.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const add = (group, words, make) => words.split(',').forEach((w, i) => { const [name, colour] = w.split('#'); list.push({ name, group, ...make(name, i), tint: colour ? '#' + colour : '' }); });
   for (const g in POKEMON) add(g, POKEMON[g], (name, i) => { const n = String(FIRST[g] + i).padStart(4, '0'); return { id: 'poke-' + n, number: FIRST[g] + i, from: 'Pokémon', fromAr: 'بوكيمون', kind: 'anime', picture: `assets/figures/pokemon/${n}.webp` }; });
   for (const g in MARVEL) add(g, MARVEL[g], name => ({ id: 'marvel-' + slug(name), from: 'Marvel', fromAr: 'مارفل', kind: 'comic', picture: `assets/figures/marvel/${slug(name)}.webp` }));
-  list.forEach(x => { x.own = 'ask'; x.number ??= ++marvels; x.ar = ARABIC[x.name] || ''; if (!x.tint) x.picture = ''; });
+  // Anime and the real figures.
+  for (const [key, from, fromAr, chars] of ANIME) chars.split(',').forEach((c, i) => { const [name, ar] = c.split('='); list.push({ id: `anime-${key}-${slug(name)}`, name, group: key, from, fromAr, kind: 'anime', number: i + 1, ar: ar || '' }); });
+  for (const x of list) {
+    const r = REAL[x.id]; if (!r) continue;
+    const [line, maker, page, price, tint] = r.split('|');
+    Object.assign(x, { picture: `assets/figures/real/${x.id}.webp`, tint: tint || x.tint || '#888888', line, maker, links: [{ name: `Good Smile${price ? ' · ' + price : ''}`, url: 'https://www.goodsmile.com/en/product/' + page }] });
+  }
+  // real end
+  list.forEach(x => { x.own = 'ask'; x.number ??= ++marvels; x.ar ||= ARABIC[x.name] || ''; if (!x.tint) x.picture = ''; });
   const api = { VERSION, GROUPS, list, favourites: FAVOURITES.map(n => list.find(x => x.name === n)).filter(Boolean) };
   if (typeof module !== 'undefined') module.exports = api; else window.Catalog = api;
 })();

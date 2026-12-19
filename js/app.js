@@ -115,6 +115,7 @@
     const wanted = list.length, mine = figures.some(f => !unmarked(f));
     if (!wanted) list = (figures.some(have) ? figures.filter(have) : [...figures]).sort((a, b) => unmarked(a) - unmarked(b) || (unmarked(a) ? seat(a) - seat(b) : newest(a, b))).slice(0, 24);      // nothing starred yet: show what there is
     $('h-hero').innerHTML = wanted || !figures.length ? 'Most <br>wanted' : mine ? 'My <br>figures' : 'All the <br>figures'; $('heroAr').textContent = wanted || !figures.length ? 'الأهم' : mine ? 'مجسماتي' : 'كل المجسمات';
+    if (I18N.mode === 'ar') { $('h-hero').textContent = $('heroAr').textContent; $('heroAr').hidden = true; } else if (I18N.mode === 'en') $('heroAr').hidden = true;      // one language: one title
     $('heroSub').textContent = wanted ? `“${total(list) ? `${total(list)} between us.` : 'One day, all of them.'}”` : figures.length ? mine ? '“Mark a figure as most wanted and it rides here.”' : '“Which ones do you have?”' : '';
     $('top').classList.toggle('is-empty', !list.length); $('heroEmpty').hidden = !!list.length;
     if (!list.length) $('heroEmpty').innerHTML = '<p>The reel is empty. Which figure do you want most?</p><div class="acts"><button class="btn solid" data-act="quick" data-as="top">Add a figure</button><button class="btn" data-act="bulk">Paste a list</button></div>';
@@ -214,21 +215,31 @@
   }
 
   // ---------- "Do I already have it?" ----------
-  function answer() {
-    const q = $('q').value.trim(), box = $('answer');
-    if (!q) { box.hidden = true; return; }
+  // What the search says about a query: every match (strongest first), and one line on whether you have it.
+  function judge(q) {
     let hits = Match.search(figures, q);
     // Not here under that spelling: the built-in list knows both the Arabic and the English name.
     if (!Match.code(q) && !(hits[0]?.score >= Match.NEAR)) { const known = Known.find(q, 12).map(x => x.known), also = figures.filter(f => known.some(x => x.id ? catOf(f)?.id === x.id : alike(f, x) || (x.ar && Match.character(f, { name: x.ar, from: x.fromAr })))); if (also.length) hits = also.map(figure => ({ figure, score: 1 })); }
     const near = hits.length && hits[0].score < Match.NEAR, strong = hits.map(h => h.figure).sort((a, b) => unmarked(a) - unmarked(b)), listed = strong.filter(unmarked).length, own = strong.filter(have), way = strong.filter(is.ordered), buy = strong.filter(is.buy);
     const [kind, head] = !hits.length ? ['none', 'You don’t have it'] : near ? ['', 'No exact match. Is it one of these?'] : own.length ? ['own', hits.length === 1 ? (needs(own[0]).length ? `You have it, but need ${needs(own[0]).join(' and ')}` : 'You already have it') : own.length === 1 ? `You have one of these: ${esc(own[0].name)}` : `You have ${own.length} of these ${hits.length}`]
       : way.length ? ['own', hits.length === 1 ? 'It’s ordered already' : `${esc(way[0].name)} is ordered already`] : buy.length ? ['want', buy.length === 1 ? hits.length === 1 ? 'Not yet. It’s on your buy list' : `Not yet. ${esc(buy[0].name)} is on your buy list` : `Not yet. ${buy.length} are on your buy list`] : strong.some(f => f.own === 'gone') ? ['want', 'You had it and let it go'] : listed ? ['want', listed === 1 ? 'It’s listed, but you haven’t marked if you have it' : `${count(listed)} like this, not marked yet`] : ['none', 'You don’t have it'];
+    return { hits, strong, kind, head };
+  }
+  function answer() {
+    const q = $('q').value.trim(), box = $('answer');
+    if (!q) { box.hidden = true; return; }
+    const { strong, kind, head } = judge(q);
     box.innerHTML = `<p class="verdict ${kind}">${head}</p><ul>${strong.slice(0, 30).map(f => `<li>${rowLink(f)}${unmarked(f) ? marks(f) : ''}</li>`).join('')}</ul>
-      <div class="acts"><button class="btn" data-act="add" data-as="buy" data-q>Add to buy list</button><button class="btn" data-act="add" data-as="own" data-q>Add as one I have</button></div>`;
+      <div class="acts"><button class="btn" data-act="add" data-as="buy" data-q>Add to buy list</button><button class="btn" data-act="add" data-as="own" data-q>Add as one I have</button></div>
+      ${strong.length ? `<button class="sr-all" data-act="results">All results, by category<span class="wide-only"> / <span lang="ar" class="ar">كل النتائج حسب الفئة</span></span> <span>(${strong.length})</span> →</button>` : ''}`;
     box.hidden = false;
   }
   $('q').oninput = $('q').onfocus = answer;
-  $('find').addEventListener('keydown', e => { if (e.key === 'Escape') { $('q').focus(); $('answer').hidden = true; } });
+  $('find').addEventListener('keydown', e => {
+    if (e.key === 'Escape') { $('q').focus(); $('answer').hidden = true; }
+    // Enter opens the full page of results.
+    if (e.key === 'Enter' && e.target === $('q') && $('q').value.trim()) { e.preventDefault(); ACT.results(); }
+  });
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#find, dialog, #toast')) $('answer').hidden = true; });
 
   // ---------- Figure and world pages ----------
@@ -253,11 +264,11 @@
     const scale = f.scale || (f.size ? `${f.size}cm` : ''), q = encodeURIComponent([f.name, f.from, f.line || 'figure'].filter(Boolean).join(' '));
     const html = `<div class="figure-top"><div class="figure-side">
         <div class="f-row">${BACK}</div>
-        <div class="f-row"><div>${rise(codeOf(f), 'px f-code')}<p class="f-sub" data-m="type" data-split>${esc(status(f))}.</p>
+        <div class="f-row"><div>${rise(codeOf(f), 'px f-code')}<p class="f-sub" data-m="type" data-split>${esc(I18N.t(status(f) + '.'))}</p>
           ${n > 1 ? `<nav class="pager" data-m="fade" aria-label="Figures in this list"><a href="#/figure/${at(-1).id}" data-step aria-label="Previous: ${esc(at(-1).name)}"><span class="back-flip">${ARROW}</span></a><span>${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</span><a href="#/figure/${at(1).id}" data-step aria-label="Next: ${esc(at(1).name)}">${ARROW}</a></nav>` : ''}</div>${bars(f.barcode || codeOf(f))}</div>
         <dl class="facts">${fact('Made by', [f.maker, f.line].filter(Boolean).join(', '))}${fact('Version', f.version)}${fact('Looking for', f.wantEdition)}${fact('Price', f.price && price(f))}${is.ordered(f) && amount(f.price) ? fact('To pay', rest(f) ? cash(rest(f), f.currency) : 'Nothing, it’s paid') : ''}${fact('Release', d?.text)}${fact('Shop', f.shop)}${fact('Kept in', f.place)}</dl>
         <div class="acts" data-m="fade">${main}${buying ? level(f) + links(f) : ''}${btn('edit', f, 'Edit')}</div>
-        <div class="f-titles">${rise([KIND[f.kind], 'figure'].filter(Boolean).join(' '), 'px')}${block(f.name, 'h1', fits(f.name, 43, 4.6))}${f.from ? block(f.from) : ''}</div>
+        <div class="f-titles">${rise(I18N.t([KIND[f.kind], 'figure'].filter(Boolean).join(' ')), 'px')}${block(f.name, 'h1', fits(f.name, 43, 4.6))}${f.from ? block(f.from) : ''}</div>
       </div>${scale ? `<div class="tiles" data-m="tiles" role="img" aria-label="${f.scale ? 'Scale' : 'Height'} ${esc(scale)}">${[...scale].slice(0, 6).map(c => `<span aria-hidden="true">${esc(c)}</span>`).join('')}</div>` : ''}</div>
       <div class="figure-more">
         <section><h2>The figure</h2><div class="togs">${have(f) ? tog(f, 'original', 'It’s a copy, need the original') + tog(f, 'broken', 'Broken or missing parts') + tog(f, 'letgo', 'Let it go') : is.ordered(f) ? '' : tog(f, 'buy', 'Want to buy')}${is.buy(f) || needs(f).length || f.own === 'no' || unmarked(f) ? tog(f, 'top', 'Most wanted') : ''}</div>
@@ -275,7 +286,7 @@
     const w = worlds().find(x => x.key === key); if (!w) return null;
     const i = Math.min(keep ?? worldAt[key] ?? 0, w.list.length - 1), f = w.list[i], n = w.list.length;
     const html = `<div class="world-head">${BACK}<div><h1 class="ln" data-m="rise" data-split>${esc(w.name)}</h1><p data-m="type" data-split>${w.list.filter(have).length} of ${n} on my shelf</p></div></div>
-      <div class="world-foot">${block(f.name, 'h2', fits(f.name, 80, 5))}${rise(make(f) || KIND[f.kind] || 'Figure', 'px w-make')}<p class="w-status" data-m="fade">${esc(status(f))}</p>
+      <div class="world-foot">${block(f.name, 'h2', fits(f.name, 80, 5))}${rise(make(f) || I18N.t(KIND[f.kind] || 'Figure'), 'px w-make')}<p class="w-status" data-m="fade">${esc(I18N.t(status(f)))}</p>
         <div class="world-nav" data-m="fade">${n > 1 ? `<button data-spin="-1" aria-label="Previous figure"><span class="back-flip">${ARROW}</span></button>` : ''}<a class="btn solid" data-open href="#/figure/${f.id}">Open</a>${n > 1 ? `<button data-spin="1" aria-label="Next figure">${ARROW}</button>` : ''}</div>
         ${n > 1 && n < 25 ? `<div class="pips" data-m="fade" aria-hidden="true">${w.list.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div>`;
     return { kind: 'world', mode: 'ring', title: w.name, list: w.list, index: i, html, still: `<div class="no3d">${Pic.html(f)}</div>` };
@@ -287,7 +298,7 @@
     front(key, i, page) {
       worldAt[key] = i; const f = worlds().find(w => w.key === key)?.list[i]; if (!f) return;
       const name = page.querySelector('.world-foot .tb'); pages.swap(name, f.name, () => { name.style.cssText = fits(f.name, 80, 5).slice(8, -1); });
-      pages.swap(page.querySelector('.w-make'), make(f) || KIND[f.kind] || 'Figure'); page.querySelector('.w-status').textContent = status(f); const flat = page.querySelector('.no3d'); if (flat) flat.innerHTML = Pic.html(f); page.querySelector('[data-open]').href = `#/figure/${f.id}`;
+      pages.swap(page.querySelector('.w-make'), make(f) || I18N.t(KIND[f.kind] || 'Figure')); page.querySelector('.w-status').textContent = I18N.t(status(f)); const flat = page.querySelector('.no3d'); if (flat) flat.innerHTML = Pic.html(f); page.querySelector('[data-open]').href = `#/figure/${f.id}`;
       page.querySelectorAll('.pips i').forEach((p, j) => p.classList.toggle('on', j === i));
     },
   });
@@ -586,7 +597,7 @@
     replaced: f => change(f, { original: false, broken: false, top: false, level: '', wantEdition: '' }, 'Marked as replaced'),
     gone: f => change(f, { own: 'gone', letgo: false, top: false, buy: false }, 'Marked as gone. Search will still remember it.'), keep: f => change(f, { letgo: false }, 'Keeping it'),
     want: f => change(f, { own: unmarked(f) ? 'no' : f.own, buy: true, added: unmarked(f) ? Date.now() : f.added }, 'On your buy list'), lack: f => change(f, { own: 'no' }, 'Marked as not yours. Search will still remember it.'),
-    sort: openSort, mark, reports: () => Reports.open(),
+    sort: openSort, mark, reports: () => Reports.open(), results: () => { $('answer').hidden = true; Results.open($('q').value.trim()); },
     tog: (f, el) => change(f, { [el.dataset.k]: !f[el.dataset.k], ...(el.dataset.k === 'buy' && f.buy ? { top: false } : {}) }), state: (f, el) => change(f, { state: f.state === el.dataset.v ? '' : el.dataset.v }),
   };
   document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el) return; const f = el.dataset.id && byId(el.dataset.id); if (el.dataset.id && !f) return; if (el.closest('#menu')) $('menu').hidePopover(); ACT[el.dataset.act](f, el); });
@@ -599,12 +610,15 @@
     const touched = f => !f.sample || f.updated - f.added > 12e4, dummy = figures.filter(f => !touched(f)), gone = new Set(removedOnes()), mine = figures.filter(touched), taken = new Set(mine.map(f => catOf(f)?.id).filter(Boolean));
     // A dummy figure you changed is yours and stays. Yours get their picture from the catalogue if they have none.
     const keep = mine.filter(f => f.sample || (!f.picture && catOf(f)?.picture)).map(f => ({ ...f, sample: false, ...(!f.picture && catOf(f) ? { picture: catOf(f).picture, tint: catOf(f).tint } : {}) }));
-    await Store.put([...keep, ...Catalog.list.filter(x => !byId(x.id) && !taken.has(x.id) && !gone.has(x.id)).map(x => blank(x.id))]);
+    // Catalogue figures that got a real figure's photo: the untouched ones come again as listed now; yours swap the drawing for the photo.
+    const DRAWN = /^assets\/figures\/(pokemon|marvel)\//, fresh = figures.filter(f => CAT.has(f.id) && CAT.get(f.id).picture !== f.picture && (unmarked(f) && f.updated <= 1 || DRAWN.test(f.picture || '')))
+      .map(f => unmarked(f) && f.updated <= 1 ? blank(f.id) : { ...f, picture: CAT.get(f.id).picture, tint: CAT.get(f.id).tint, line: f.line || CAT.get(f.id).line || '', maker: f.maker || CAT.get(f.id).maker || '', links: f.links.length ? f.links : CAT.get(f.id).links || [] });
+    await Store.put([...keep, ...fresh, ...Catalog.list.filter(x => !byId(x.id) && !taken.has(x.id) && !gone.has(x.id)).map(x => blank(x.id))]);
     if (dummy.length) await Store.remove(dummy.map(f => f.id));
     localStorage.setItem('figures-catalog', Catalog.VERSION); localStorage.removeItem('figures-samples'); await load();
   }
   Store.onChange(load); navigator.storage?.persist?.();
-  window.App = { toast, openForm, openFile, act: what => ACT[what](null, document.body), figures: () => figures, have, is, needs, unmarked, catOf, LEVELS, amount, cash, rest };      // for js/pwa.js and js/reports.js
+  window.App = { judge, status, make, rowLink, marks, KIND, LISTS, toast, openForm, openFile, act: what => ACT[what](null, document.body), figures: () => figures, have, is, needs, unmarked, catOf, LEVELS, amount, cash, rest };      // for js/pwa.js and js/reports.js
   (async () => {
     await load();
     await stock();
